@@ -1,0 +1,89 @@
+@import "tailwindcss";
+
+@theme {
+  --color-luxe-brown: #2D241C;
+  --color-luxe-dark: #1A1510;
+  --color-luxe-charcoal: #352A20;
+  --color-luxe-gold: #D4AF37;
+  --color-luxe-light: #E8DCC4;
+
+  --font-serif: "Playfair Display", serif;
+  --font-sans: "Syne", sans-serif;
+  --font-arabic: "Noto Naskh Arabic", serif;
+
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-spin-slow: spin 20s linear infinite;
+  --animate-pulse-slow: pulse 8s ease-in-out infinite;
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-30px) rotate(1deg); }
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 0.3; }
+    50% { opacity: 0.6; }
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-luxe-dark text-luxe-light overflow-x-hidden antialiased selection:bg-luxe-gold selection:text-luxe-dark;
+  }
+  
+  *, *::before, *::after {
+    cursor: none !important;
+  }
+}
+
+@layer components {
+  .noise-overlay {
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    mask-image: radial-gradient(circle, #fff, transparent);
+    @apply pointer-events-none fixed inset-0 z-[100] opacity-[0.03];
+  }
+
+  .text-stroke {
+    -webkit-text-stroke: 1px rgba(212, 175, 55, 0.3);
+    color: transparent;
+  }
+
+  .glass {
+    @apply bg-[rgba(45,36,28,0.4)] backdrop-blur-2xl border border-white/5 shadow-2xl;
+  }
+
+  .glass-card {
+    @apply relative bg-linear-to-br from-white/[0.03] to-transparent backdrop-blur-3xl border border-white/10 overflow-hidden transition-all duration-700;
+  }
+
+  .glass-card::before {
+    content: '';
+    @apply absolute inset-0 bg-linear-to-tr from-luxe-gold/5 via-transparent to-transparent opacity-0 transition-opacity duration-700;
+  }
+
+  .glass-card:hover::before {
+    @apply opacity-100;
+  }
+
+  .arabic-header {
+    @apply font-arabic text-luxe-gold/20 select-none pointer-events-none;
+    text-shadow: 0 0 50px rgba(212, 175, 55, 0.1);
+  }
+
+  .btn-gradient-border {
+    @apply relative bg-luxe-dark rounded-full border border-transparent bg-clip-padding transition-all duration-300;
+  }
+
+  .btn-gradient-border::before {
+    content: '';
+    @apply absolute inset-0 -z-10 -m-[2px] rounded-[inherit] bg-linear-to-r from-luxe-gold via-luxe-light to-luxe-gold bg-[length:200%_200%] animate-[gradient-x_3s_ease_infinite];
+  }
+
+  @keyframes gradient-x {
+    0%, 100% { background-position: left center; }
+    50% { background-position: right center; }
+  }
+}
