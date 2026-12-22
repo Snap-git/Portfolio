@@ -1,281 +1,359 @@
-import { useEffect, useState, Suspense, useRef } from 'react';
-import { motion, useSpring } from 'motion/react';
+import './home.css';
+import { lazy, useEffect, useState, Suspense, useRef } from 'react';
+import { AnimatePresence, motion, useReducedMotion, useSpring } from 'motion/react';
 import { Link } from 'react-router-dom';
-import { MapPin, ArrowRight, Box, ArrowUpRight, DraftingCompass, Activity } from 'lucide-react';
+import { MapPin, ArrowRight, ArrowUpRight, Menu, X } from 'lucide-react';
 import CustomCursor from '../components/CustomCursor';
-import { Avatar3D } from '../components/Avatar3D';
 
 import PageTransition from '../components/PageTransition';
+import { imageDimensionsFor } from '../utils/imageDimensions';
+import { senzaHero } from './senza/hero';
 
-const PROJECTS = [
+const Avatar3D = lazy(() => import('../components/Avatar3D').then(({ Avatar3D: Avatar }) => ({ default: Avatar })));
+
+type PortfolioProject = {
+  id: string;
+  title: string;
+  category: string;
+  disciplines: string[];
+  image?: string;
+  link?: string;
+  summary?: string;
+  featured?: boolean;
+};
+
+const PROJECTS: PortfolioProject[] = [
   {
-    id: 'siraj',
-    title: 'SIRAJ',
-    category: 'Industrial Design / Lighting',
-    image: 'https://i.ibb.co/7xKBfGfd/light-onn.png',
-    link: '/project/siraj'
-  },
-  {
-    id: 'kuromi',
-    title: '8BITDO X KUROMI',
-    category: 'Product Communication',
-    image: 'https://i.postimg.cc/Xq79CDGJ/edit-15.jpg',
-    link: '/project/kuromi'
+    id: 'senza',
+    title: 'SENZA',
+    category: 'Speculative Design',
+    disciplines: ['Product Design', 'Spatial & Interaction', 'Creative Technology'],
+    summary: 'Wearable product design · sensory monitoring · spatial reconstruction · hand-tracked interaction · TouchDesigner implementation · consultant analysis workflows',
+    image: senzaHero,
+    link: '/project/senza',
+    featured: true
   },
   {
     id: 'disco',
     title: 'G-400',
     category: 'UI/UX & Hardware Redesign',
-    image: 'https://i.ibb.co/k6xY3Xrd/Group-117.png',
+    disciplines: ['Product Design', 'Digital Experiences', 'Interaction Design'],
+    image: '/images/g400/renders/render_1.webp',
     link: '/project/disco'
   },
   {
     id: 'olfa',
     title: 'OLFA LABS',
     category: 'Design For Business',
+    disciplines: ['Business Design', 'Pitch Deck'],
+    // This is the original OLFA hero used before the local deck was added.
     image: 'https://i.postimg.cc/4xykDQYM/IMG-20260405-WA0026-jpg.jpg',
     link: '/project/olfa'
+  },
+  {
+    id: 'siraj',
+    title: 'SIRAJ',
+    category: 'Industrial Design / Lighting',
+    disciplines: ['Product Design', '3D Visualization'],
+    image: '/images/siraj/lights_on.webp',
+    link: '/project/siraj'
+  },
+  {
+    id: 'kuromi',
+    title: '8BITDO X KUROMI',
+    category: 'Product Communication',
+    disciplines: ['Product Communication'],
+    image: 'https://i.postimg.cc/Xq79CDGJ/edit-15.jpg',
+    link: '/project/kuromi'
   }
 ];
 
-const TOOLS = [ 'Figma', 'Framer', 'Autocad', 'Rhino8', 'Fusion360', 'Keyshot', 'Google Stitch', 'AI Studio' ];
+const TOOLS = [ 'Figma', 'Framer', 'Autocad', 'Rhino8', 'Fusion360', 'Keyshot', 'Google Stitch', 'AI Studio', 'Codex', 'TouchDesigner', 'Claude Code' ];
 
 export default function Home() {
   // Cursor floating image state
   const cursorX = useSpring(0, { damping: 25, stiffness: 120 });
   const cursorY = useSpring(0, { damping: 25, stiffness: 120 });
   const [hoveredProject, setHoveredProject] = useState<number | null>(null);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const canPreviewProject = useRef(true);
+  const prefersReducedMotion = useReducedMotion();
 
-  // Custom mouse parallax state
-  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
+  // Motion values keep pointer-driven parallax off React's render cycle.
+  const heroX = useSpring(0, { damping: 30, stiffness: 120 });
+  const heroY = useSpring(0, { damping: 30, stiffness: 120 });
 
   useEffect(() => {
     const moveCursor = (e: MouseEvent) => {
-      cursorX.set(e.clientX - 175); // Center the 350px wide image
-      cursorY.set(e.clientY - 250); // Center the 500px tall image
-      setMousePos({ x: e.clientX, y: e.clientY });
+      cursorX.set(Math.min(innerWidth - 350, Math.max(0, e.clientX - 175))); // Center the 350px wide image
+      cursorY.set(Math.min(innerHeight - 450, Math.max(0, e.clientY - 225))); // Center the 500px tall image
+      heroX.set(prefersReducedMotion ? 0 : (e.clientX - window.innerWidth / 2) * 0.03);
+      heroY.set(prefersReducedMotion ? 0 : (e.clientY - window.innerHeight / 2) * 0.03);
     };
-    
-    // Throttle for performance isn't strictly necessary for useSpring, but good practice
+
     window.addEventListener('mousemove', moveCursor);
     return () => window.removeEventListener('mousemove', moveCursor);
-  }, [cursorX, cursorY]);
+  }, [cursorX, cursorY, heroX, heroY, prefersReducedMotion]);
 
-  // Calculate subtle hero parallax
-  const isBrowser = typeof window !== 'undefined';
-  const xTransform = isBrowser ? (mousePos.x - window.innerWidth / 2) * 0.03 : 0;
-  const yTransform = isBrowser ? (mousePos.y - window.innerHeight / 2) * 0.03 : 0;
+  useEffect(() => {
+    // A stationary pointer can pass over project rows during scrolling and
+    // leave the avatar stuck in its small hover-preview position. Require a
+    // fresh pointer movement before enabling that preview again.
+    const handleScroll = () => {
+      canPreviewProject.current = false;
+      setHoveredProject(null);
+      window.dispatchEvent(new CustomEvent('project-hover', { detail: { isHovering: false } }));
+    };
+    const handlePointerMove = () => { canPreviewProject.current = true; };
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('pointermove', handlePointerMove, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('pointermove', handlePointerMove);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!isMenuOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const firstLink = document.querySelector<HTMLAnchorElement>('[data-mobile-menu-link]');
+    firstLink?.focus();
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsMenuOpen(false);
+        menuButtonRef.current?.focus();
+        return;
+      }
+
+      if (event.key === 'Tab') {
+        const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('#mobile-navigation a'));
+        const focusable = [menuButtonRef.current, ...links].filter((item): item is HTMLButtonElement | HTMLAnchorElement => item !== null);
+        const currentIndex = focusable.indexOf(document.activeElement as HTMLButtonElement | HTMLAnchorElement);
+
+        if (event.shiftKey && currentIndex === 0) {
+          event.preventDefault();
+          focusable[focusable.length - 1]?.focus();
+        } else if (!event.shiftKey && currentIndex === focusable.length - 1) {
+          event.preventDefault();
+          focusable[0]?.focus();
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isMenuOpen]);
 
   return (
     <PageTransition>
-      <div className="bg-[#030303] min-h-screen text-[#EAEAEA] font-sans selection:bg-white selection:text-black overflow-x-hidden relative">
+      <div className="home bg-[#030303] min-h-screen text-[#EAEAEA] font-sans selection:bg-white selection:text-black relative">
       <CustomCursor color="white" />
-      <Avatar3D />
-      <div className="pointer-events-none fixed inset-0 z-0 opacity-[0.05] bg-[url('data:image/svg+xml,%3Csvg viewBox=%220 0 400 400%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cfilter id=%22noiseFilter%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%220.85%22 numOctaves=%223%22 stitchTiles=%22stitch%22/%3E%3C/filter%3E%3Crect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23noiseFilter)%22/%3E%3C/svg%3E')] mix-blend-screen" />
+      <Suspense fallback={null}>
+        <Avatar3D preview={hoveredProject !== null} />
+      </Suspense>
 
-      {/* Floating Hover Image Reveal (Lando Norris Style) */}
+      {/* Cursor-following project preview, matching the original portfolio interaction. */}
       <motion.div
-        className="fixed top-0 left-0 w-[350px] h-[450px] pointer-events-none z-[40] overflow-hidden rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.5)] hidden md:block"
+        aria-hidden="true"
+        data-testid="project-hover-preview"
+        className="preview fixed top-0 left-0 w-[350px] h-[450px] pointer-events-none z-[40] overflow-hidden rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.5)] hidden md:block"
         style={{ x: cursorX, y: cursorY }}
       >
-         {PROJECTS.map((p, i) => (
-            <img
-              key={p.id}
-              src={p.image}
-              alt={p.title}
-              className={`absolute inset-0 w-full h-full object-cover transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] grayscale contrast-125 blur-sm
-                ${hoveredProject === i ? 'opacity-100 scale-100' : 'opacity-0 scale-110'}
-              `}
+        <AnimatePresence initial={false} mode="wait">
+          {hoveredProject !== null && PROJECTS[hoveredProject]?.image && (
+            <motion.img
+              key={PROJECTS[hoveredProject].id}
+              onError={event => { event.currentTarget.style.opacity = "0"; }}
+              data-testid="project-hover-preview-image"
+              data-project-preview={PROJECTS[hoveredProject].id}
+              src={PROJECTS[hoveredProject].image}
+              alt=""
+              width={350}
+              height={450}
+              loading="eager"
+              decoding="async"
+              initial={{ opacity: 0, scale: 1.1 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 1.1 }}
+              transition={{ duration: prefersReducedMotion ? 0 : 0.32, ease: [0.16, 1, 0.3, 1] }}
+              className={`absolute inset-0 w-full h-full ${PROJECTS[hoveredProject].id === 'olfa' ? 'object-contain' : 'object-cover'} grayscale contrast-125 blur-sm`}
             />
-         ))}
+          )}
+        </AnimatePresence>
       </motion.div>
 
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-5 focus:top-5 focus:z-[100] focus:rounded-full focus:bg-white focus:px-5 focus:py-3 focus:text-xs focus:font-mono focus:uppercase focus:tracking-widest focus:text-black focus:outline focus:outline-2 focus:outline-offset-4 focus:outline-white"
+      >
+        Skip to content
+      </a>
+
       {/* Navigation */}
-      <nav className="fixed w-full top-0 p-5 md:p-8 flex justify-between items-center z-50 text-white mix-blend-difference">
+      <nav aria-label="Primary navigation" className="fixed w-full top-0 p-5 md:p-8 flex justify-between items-center z-50 text-white mix-blend-difference">
         <span className="font-bold tracking-[0.3em] text-xs uppercase flex items-center gap-3">
            <div className="w-2 h-2 bg-white rounded-full animate-pulse" />
            P. CHOPRA
         </span>
         <div className="hidden md:flex gap-10 text-xs font-mono tracking-widest uppercase">
-          <button onClick={() => document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' })} className="hover:text-white/50 transition-colors uppercase">About</button>
-          <button onClick={() => document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' })} className="hover:text-white/50 transition-colors uppercase">Work</button>
-          <button onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })} className="hover:text-white/50 transition-colors uppercase">Contact</button>
+          <button onClick={() => document.getElementById('about')?.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' })} className="hover:text-white/50 transition-colors uppercase focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">About</button>
+          <button onClick={() => document.getElementById('projects')?.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' })} className="hover:text-white/50 transition-colors uppercase focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">Work</button>
+          <button onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' })} className="hover:text-white/50 transition-colors uppercase focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">Contact</button>
         </div>
+        <button
+          ref={menuButtonRef}
+          type="button"
+          className="md:hidden inline-flex h-12 w-12 items-center justify-center rounded-full border border-white/30 bg-black/30 text-white transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+          aria-label={isMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          aria-expanded={isMenuOpen}
+          aria-controls="mobile-navigation"
+          onClick={() => setIsMenuOpen((open) => !open)}
+        >
+          {isMenuOpen ? <X aria-hidden="true" className="h-5 w-5" /> : <Menu aria-hidden="true" className="h-5 w-5" />}
+        </button>
       </nav>
 
+      <AnimatePresence>
+        {isMenuOpen && (
+          <motion.div
+            id="mobile-navigation"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Mobile navigation"
+            className="fixed inset-0 z-40 flex flex-col justify-center overscroll-contain bg-[#030303] px-8 pb-12 pt-28 text-white md:hidden"
+            initial={{ opacity: 0, y: prefersReducedMotion ? 0 : -12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: prefersReducedMotion ? 0 : -12 }}
+            transition={{ duration: prefersReducedMotion ? 0 : 0.22, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <p className="mb-8 text-[10px] font-mono uppercase tracking-[0.24em] text-white/65">Navigate</p>
+            <div className="flex flex-col">
+              {[
+                ['About', 'about'],
+                ['Work', 'projects'],
+                ['Contact', 'contact'],
+              ].map(([label, id], index) => (
+                <a
+                  key={id}
+                  data-mobile-menu-link
+                  href={`#${id}`}
+                  onClick={() => setIsMenuOpen(false)}
+                  className="border-t border-white/15 py-5 text-4xl font-bold uppercase tracking-[-0.04em] text-white/80 transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                >
+                  <span className="mr-4 align-middle text-xs font-mono font-normal tracking-widest text-white/35">0{index + 1}</span>
+                  {label}
+                </a>
+              ))}
+              <div className="border-t border-white/15" />
+            </div>
+            <p className="mt-8 text-xs font-mono text-white/65">P. CHOPRA · MULTIDISCIPLINARY DESIGNER</p>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <main id="main-content" tabIndex={-1}>
       {/* Main Hero */}
-      <section className="h-screen w-full flex flex-col justify-center px-8 md:px-16 lg:px-24 relative overflow-hidden">
-        
+      <section className="identity min-h-screen min-h-[100svh] w-full flex flex-col justify-center px-6 py-28 md:px-16 md:py-0 lg:px-24 relative overflow-hidden">
+
         <motion.div
-          style={{ x: xTransform, y: yTransform }}
+        style={{ x: heroX, y: heroY }}
           className="z-20 relative flex flex-col items-start w-full pointer-events-none"
         >
           <div className="w-full relative overflow-visible">
-            <h1 className="text-[22vw] md:text-[14vw] leading-[0.8] font-bold tracking-[-0.04em] uppercase text-white mix-blend-difference z-20 relative select-none" style={{ fontFamily: 'Helvetica, Arial, sans-serif' }}>
+            <h1 className="font-bold uppercase text-white mix-blend-difference z-20 relative select-none" style={{ fontFamily: 'Helvetica, Arial, sans-serif' }}>
               PRATHAM
             </h1>
-            <h1 
-              className="text-[22vw] md:text-[14vw] leading-[0.8] font-bold tracking-[-0.04em] uppercase text-transparent select-none"
+            <h1
+              className="font-bold uppercase text-transparent select-none"
               style={{ WebkitTextStroke: '2px rgba(255,255,255,0.7)', fontFamily: 'Helvetica, Arial, sans-serif' }}
             >
               CHOPRA
             </h1>
           </div>
 
-          <div className="mt-16 flex flex-col md:flex-row items-start md:items-center justify-between w-full md:w-2/3 lg:w-1/2 gap-8 pointer-events-auto">
-            <div className="flex flex-wrap items-center gap-6 text-xs md:text-sm font-mono tracking-widest text-white/50">
-               <span className="px-4 py-2 rounded-full border border-white/20 text-white bg-black/50 backdrop-blur-md">21 Y/O</span>
-               <span className="hidden md:block w-12 h-[1px] bg-white/20"></span>
-               <span className="uppercase text-white/80">Industrial Designer</span>
-            </div>
-            
-            <p className="max-w-xs text-sm text-white/60 leading-relaxed font-mono mix-blend-difference">
-              Not just pretty screens ;)
-            </p>
+          <div className="identity-copy">
+            <div>21 Y/O <span /> Product Design Student</div>
+            <p>Designing beyond the screen.</p>
+            <p>I explore the intersection of product design, digital experiences, interaction and emerging technologies—turning complex ideas into intuitive, tangible experiences.</p>
           </div>
         </motion.div>
 
-        {/* Scroll Indicator */}
-        <div className="absolute bottom-12 left-1/2 -translate-x-1/2 flex flex-col items-center gap-4 text-white/20 z-20 pointer-events-none">
-           <span className="text-[10px] font-mono tracking-widest uppercase rotate-90 origin-center mb-6">Scroll</span>
-           <div className="w-[1px] h-12 bg-linear-to-b from-white/30 to-transparent" />
-        </div>
+        <a className="work-jump" href="#projects" aria-label="Scroll to selected works">Scroll <ArrowRight size={16} aria-hidden /></a>
       </section>
-
-      {/* About Bento Grid */}
-      <section id="about" className="py-40 px-6 md:px-16 container mx-auto max-w-[1600px] relative z-20">
-         <div className="mb-20">
-            <h2 className="text-xs font-mono text-white/40 tracking-widest uppercase flex items-center gap-4">
-              <span className="w-8 h-[1px] bg-white/40" />
-              Synopsis [Bio]
-            </h2>
-         </div>
-
-         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            {/* Main Bio Card */}
-            <div className="lg:col-span-8 bg-[#0D0D0D] p-10 md:p-16 rounded-[2rem] flex flex-col justify-between items-start min-h-[450px] border border-white/5 hover:border-white/10 transition-colors group relative overflow-hidden">
-               <div className="relative z-10 w-full md:w-3/4">
-                 <DraftingCompass className="w-10 h-10 text-white/20 mb-12 group-hover:text-white/80 transition-colors duration-500" />
-                 <h3 className="text-3xl md:text-5xl lg:text-5xl font-medium leading-[1.1] tracking-tight text-white/90">
-                    A 3rd-year B.Des student at GLS Institute of Design, exploring the friction between physical mass and digital fluidity.
-                 </h3>
-                 <div className="mt-16 flex flex-wrap gap-4">
-                    <span className="px-5 py-3 bg-[#1A1A1A] text-xs font-mono rounded-full border border-white/10 flex items-center gap-3 text-white/70">
-                      <MapPin className="w-4 h-4 text-white/40"/> Ahmedabad, IN
-                    </span>
-                 </div>
-               </div>
-            </div>
-
-            {/* Hobbies / Offscreen */}
-            <div className="lg:col-span-4 bg-[#0D0D0D] p-10 md:p-16 rounded-[2rem] flex flex-col justify-start h-full relative overflow-hidden group border border-white/5 hover:border-white/10 transition-colors">
-               <div className="absolute inset-0 opacity-20 group-hover:opacity-40 transition-opacity bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.1)_0,transparent_70%)] blur-[40px]" />
-               
-               <Activity className="absolute top-12 right-12 w-8 h-8 text-white/10 group-hover:text-white/30 transition-colors" />
-               
-               <div className="relative z-10 w-full">
-                 <h4 className="text-2xl font-bold text-white mb-6 tracking-tight">Focus Off-Screen</h4>
-                 <div className="space-y-4">
-                    <Link to="/football" className="bg-[#1A1A1A] border border-white/5 p-4 rounded-xl flex flex-col group/item hover:border-white/20 transition-colors">
-                     <div className="flex items-center justify-between w-full mb-4">
-                       <span className="font-mono text-sm uppercase text-white/70">Football</span>
-                       <ArrowRight className="w-4 h-4 text-white/30 group-hover/item:text-white group-hover/item:-rotate-45 transition-all" />
-                     </div>
-                     <div className="mt-2 w-full">
-                         <div className="overflow-hidden rounded-md border border-white/5 block aspect-video">
-                           <img loading="lazy" decoding="async" src="https://i.postimg.cc/d0GjrT05/foot2.jpg" alt="Football" className="w-full h-full object-cover hover:scale-110 transition-transform duration-500 object-[center_35%]" />
-                        </div>
-                     </div>
-                   </Link>
-                   <Link to="/guitar" className="bg-[#1A1A1A] border border-white/5 p-4 rounded-xl flex flex-col group/item hover:border-white/20 transition-colors">
-                     <div className="flex items-center justify-between w-full mb-4">
-                       <span className="font-mono text-sm uppercase text-white/70">Guitar</span>
-                       <ArrowRight className="w-4 h-4 text-white/30 group-hover/item:text-white group-hover/item:-rotate-45 transition-all" />
-                     </div>
-                     <div className="mt-2 w-full">
-                         <div className="overflow-hidden rounded-md border border-white/5 block aspect-video">
-                           <img loading="lazy" decoding="async" src="https://i.postimg.cc/Wbg5vKG4/20250320-131944-jpg.jpg" alt="Guitar" className="w-full h-full object-cover scale-[1.5] hover:scale-[1.6] transition-transform duration-500 object-[center_70%]" />
-                        </div>
-                     </div>
-                   </Link>
-                 </div>
-               </div>
-            </div>
-         </div>
-      </section>
-
-      {/* Marquee Separator */}
-      <div className="relative flex overflow-x-hidden border-y border-white/20 bg-[#121212] py-6 z-20">
-         <motion.div
-           className="flex whitespace-nowrap gap-12 text-2xl md:text-4xl font-bold uppercase tracking-tight text-white/50 selection:bg-transparent"
-           animate={{ x: [0, -2000] }}
-           transition={{ repeat: Infinity, ease: 'linear', duration: 30 }}
-         >
-            {[...TOOLS, ...TOOLS, ...TOOLS, ...TOOLS].map((tool, i) => (
-               <span key={i} className="flex items-center gap-12 select-none hover:text-white/80 transition-colors">
-                 {tool}
-                 <span className="w-2 h-2 bg-white/50 rounded-full" />
-               </span>
-            ))}
-         </motion.div>
-      </div>
 
       {/* Projects Showcase (Interactive Hover) */}
       <section id="projects" className="py-40 px-6 md:px-16 container mx-auto max-w-[1600px] border-t border-white/5 relative z-20">
          <div className="mb-24 flex justify-between items-end">
-            <h2 className="text-xs font-mono text-white/40 tracking-widest uppercase flex items-center gap-4">
+            <h2 className="text-xs font-mono text-white/65 tracking-widest uppercase flex items-center gap-4">
               <span className="w-8 h-[1px] bg-white/40" />
-              Selected Works [04]
+              Selected Works [05]
             </h2>
-            <p className="hidden md:block text-[10px] font-mono text-white/20 uppercase tracking-[0.2em] text-right">Hover to preview <br /> Click to explore</p>
+            <p className="hidden md:block text-[11px] font-mono text-white/60 uppercase tracking-[0.2em] text-right">Hover to preview <br /> Click to explore</p>
          </div>
 
          <div className="flex flex-col w-full relative">
-            {PROJECTS.map((proj, i) => (
-               <Link
-                 key={proj.id}
-                 to={proj.link}
-                 onMouseEnter={() => {
-                   setHoveredProject(i);
-                   window.dispatchEvent(new CustomEvent('project-hover', { detail: { isHovering: true } }));
-                 }}
-                 onMouseLeave={() => {
-                   setHoveredProject(null);
-                   window.dispatchEvent(new CustomEvent('project-hover', { detail: { isHovering: false } }));
-                 }}
-                 className={`group relative flex flex-col md:flex-row items-baseline justify-between py-12 md:py-20 border-b border-white/10 hover:border-white transition-colors duration-500
-                   ${hoveredProject !== null && hoveredProject !== i ? 'opacity-30' : 'opacity-100'}
-                 `}
-               >
-                  <div className="flex items-baseline gap-6 md:gap-12 transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-8">
-                    <span className="text-sm md:text-xl font-mono text-white/30 font-light">0{i+1}</span>
-                    <h3 className="text-5xl md:text-[8rem] font-bold uppercase tracking-[-0.04em] text-white/70 group-hover:text-white transition-colors">
-                      {proj.title}
-                    </h3>
+            {PROJECTS.map((proj, i) => {
+              const image = proj.id === 'olfa' ? '/images/olfa/deck/pitch deck-01.webp' : proj.image;
+              const row = (
+                <article className="work-entry" data-featured={proj.featured}>
+                  <div className="work-caption">
+                    <span>0{i + 1}</span>
+                    {proj.featured && <p>Flagship project · Multidisciplinary</p>}
+                    <ArrowUpRight aria-hidden />
                   </div>
-                  <div className="mt-6 md:mt-0 flex items-center gap-6 transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-x-8">
-                    <span className="text-xs md:text-sm font-mono uppercase tracking-[0.2em] text-white/40 group-hover:text-white transition-colors">
-                      {proj.category}
-                    </span>
-                    <div className="w-12 h-12 rounded-full border border-white/20 flex items-center justify-center opacity-0 group-hover:opacity-100 group-hover:bg-white transition-all duration-500 hidden md:flex">
-                       <ArrowUpRight className="w-5 h-5 text-black" />
-                    </div>
+                  <h3>{proj.title}</h3>
+                  <div className="work-notes">
+                    <span>{proj.category}</span>
+                    <ul aria-label={proj.title + ' disciplines'}>
+                      {proj.disciplines.map(item => <li key={item}>{item}</li>)}
+                    </ul>
+                    {proj.summary && <p>{proj.summary}</p>}
                   </div>
-               </Link>
-            ))}
+                  {image && <img className="work-image" src={image} loading="lazy" decoding="async" alt=""
+                    {...imageDimensionsFor(image)} onError={e => e.currentTarget.hidden = true} />}
+                </article>
+              );
+              const hoverHandlers = {
+                onMouseEnter: () => {
+                  if (canPreviewProject.current && matchMedia('(hover: hover) and (pointer: fine)').matches) setHoveredProject(i);
+                  window.dispatchEvent(new CustomEvent('project-hover', { detail: { isHovering: true } }));
+                },
+                onMouseLeave: () => {
+                  setHoveredProject(null);
+                  window.dispatchEvent(new CustomEvent('project-hover', { detail: { isHovering: false } }));
+                },
+              };
+
+              return proj.link ? (
+                <Link key={proj.id} aria-label={proj.title + " · " + proj.category} to={proj.link} {...hoverHandlers} className="block rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
+                  {row}
+                </Link>
+              ) : (
+                <div key={proj.id} {...hoverHandlers} role="group" aria-label={`${proj.title}, ${proj.category}`}>
+                  {row}
+                </div>
+              );
+            })}
          </div>
       </section>
 
       {/* Competitions & Archive */}
-      <section className="pb-40 px-6 md:px-16 container mx-auto max-w-[1600px] relative z-20">
+      <section className="challenges pb-40 px-6 md:px-16 container mx-auto max-w-[1600px] relative z-20">
          <div className="flex flex-col md:flex-row justify-between items-center md:items-end gap-12 bg-[#0A0A0A] p-10 md:p-16 rounded-[2rem] border border-white/5 hover:border-white/10 transition-colors group">
             <div className="flex flex-col gap-6">
-               <h2 className="text-xs font-mono text-white/40 tracking-widest uppercase flex items-center gap-4 mb-4">
+               <h2 className="text-xs font-mono text-white/65 tracking-widest uppercase flex items-center gap-4 mb-4">
                  <span className="w-8 h-[1px] bg-white/40" />
                  Design Challenges [01]
                </h2>
                <h3 className="text-3xl md:text-5xl font-bold uppercase tracking-tight text-white/90 group-hover:text-white transition-colors">Competition Works</h3>
-               <p className="text-white/40 font-mono text-sm max-w-lg leading-relaxed">A rapid concept and design challenge exploration.</p>
+               <p className="text-white/65 font-mono text-sm max-w-lg leading-relaxed">A rapid concept and design challenge exploration.</p>
             </div>
             <Link to="/project/competition" className="w-full md:w-auto px-8 py-4 border border-white/20 text-white text-center rounded-full font-mono text-xs uppercase tracking-widest hover:bg-white hover:text-black transition-all flex justify-center items-center gap-4 group/btn shrink-0">
               Explore Project <ArrowRight className="w-4 h-4 group-hover/btn:translate-x-2 transition-transform" />
@@ -283,12 +361,47 @@ export default function Home() {
          </div>
       </section>
 
+      {/* Biography */}
+      <section id="about" className="py-40 px-6 md:px-16 container mx-auto max-w-[1600px] relative z-20">
+         <div className="mb-20">
+            <h2 className="text-xs font-mono text-white/65 tracking-widest uppercase flex items-center gap-4">
+              <span className="w-8 h-[1px] bg-white/40" />
+              Synopsis [Bio]
+            </h2>
+         </div>
+
+         <div className="bio">
+           <div>
+             <p>A 3rd-year B.Des student at GLS Institute of Design. I use human-centred thinking to connect physical products, digital interfaces and experimental prototypes—making complex ideas intuitive and tangible.</p>
+             <span><MapPin size={16} /> Ahmedabad, IN</span>
+           </div>
+           <div>
+             <h3>Focus Off-Screen</h3>
+             <Link to="/football">Football <ArrowUpRight />
+               <img src="https://i.postimg.cc/d0GjrT05/foot2.jpg" loading="lazy" alt="" onError={e => e.currentTarget.hidden = true} />
+             </Link>
+             <Link to="/guitar">Guitar <ArrowUpRight />
+               <img src="/images/guitar/gallery/20250320_131944.jpg.webp" loading="lazy" alt="" />
+             </Link>
+           </div>
+         </div>
+      </section>
+
+      <div className="tools">
+        <motion.div animate={prefersReducedMotion ? undefined : { x: ['0%', '-50%'] }}
+          transition={{ repeat: Infinity, ease: 'linear', duration: 38 }}>
+          {[0, 1].map(copy => <div key={copy} aria-hidden={copy === 1}>
+            {TOOLS.map(tool => <span key={tool}>{tool}</span>)}
+          </div>)}
+        </motion.div>
+      </div>
+
       {/* Footer CTA */}
       <footer id="contact" className="py-40 flex flex-col items-center justify-center text-center px-8 relative z-20 border-t border-white/5 bg-[#050505]">
           <h2 className="text-[13vw] md:text-7xl lg:text-[10rem] font-bold uppercase tracking-tighter text-white mb-12 leading-[1.1]">
             LET'S <span className="text-transparent" style={{ WebkitTextStroke: '1px rgba(255,255,255,0.7)' }}>CREATE</span>
           </h2>
-          <a href="mailto:designby.pratham@gmail.com" className="px-10 py-5 bg-white text-black text-xs font-mono uppercase tracking-widest font-bold rounded-full hover:scale-105 hover:shadow-[0_0_40px_rgba(255,255,255,0.3)] transition-all duration-500">
+          <a href="mailto:designby.pratham@gmail.com" className="px-10 py-5 bg-white text-black text-xs font-mono uppercase tracking-widest font-bold rounded-full hover:scale-105  transition-all duration-500">
              designby.pratham@gmail.com
           </a>
 
@@ -300,6 +413,7 @@ export default function Home() {
              </div>
           </div>
       </footer>
+      </main>
     </div>
     </PageTransition>
   );

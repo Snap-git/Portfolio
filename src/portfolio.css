@@ -1,0 +1,226 @@
+/* Shared reading widths and controls. Project colours stay on their own surfaces. */
+:root {
+  --gutter: clamp(1.25rem, 5vw, 5rem);
+  --inset: max(var(--gutter), (100vw - 1440px) / 2);
+  --chapter: clamp(4rem, 8vw, 8rem);
+  --label: 500 clamp(.7rem, .78vw, .8rem)/1.55 var(--font-mono);
+  --reading: "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+html { scroll-padding-top: 5.25rem }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 4px }
+main:focus, section[tabindex="-1"]:focus { outline: none }
+html:not(:has(.custom-cursor)) *, .viewer *, video { cursor: auto !important }
+.project-nav {
+  --nav-bg: rgb(5 5 5 / 88%);
+  position: fixed;
+  inset: 1.25rem var(--inset) auto;
+  z-index: 95;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: white;
+  pointer-events: none;
+  font: var(--label);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.project-nav[data-tone="cream"] { --nav-bg: rgb(255 242 225 / 94%); color: #1A1A1A }
+.project-nav[data-tone="paper"] { --nav-bg: rgb(252 248 248 / 94%); color: #161B1E }
+.project-nav > * {
+  pointer-events: auto;
+  display: flex;
+  background: var(--nav-bg);
+  backdrop-filter: blur(16px);
+  border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  border-radius: 2rem;
+}
+.project-nav a, .project-nav button {
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+  min-height: 46px;
+  padding-inline: clamp(.75rem, 1.25vw, 1.5rem);
+  border-radius: 2rem;
+  transition: background-color .2s;
+}
+.project-nav > a { font-weight: 700; letter-spacing: .14em }
+.project-nav > button { display: none }
+.project-nav :is(a,button):hover { background-color: color-mix(in srgb, currentColor 12%, var(--nav-bg)) }
+.project-nav div a:last-child { text-decoration: underline; text-underline-offset: .35em }
+@media (max-width: 1120px) {
+  .project-nav { top: 1rem }
+  .project-nav > button { display: flex }
+  .project-nav div { display: none; position: absolute; right: 0; top: 54px; width: min(19rem,100%); padding: .5rem; border-radius: 1rem; max-height: calc(100dvh - 88px); overflow: auto }
+  .project-nav div[data-expanded=true] { display: block }
+  .project-nav div a { border-radius: .5rem }
+}
+.viewer {
+  position: fixed;
+  inset: 0;
+  max-width: none;
+  max-height: none;
+  width: 100%;
+  height: 100dvh;
+  background: rgb(3 3 3 / 94%);
+  color: white;
+}
+.viewer[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) }
+html:has(dialog[open]) { overflow: hidden }
+.viewer > div:first-child { display: flex; justify-content: flex-end; padding: .5rem var(--gutter) }
+.viewer button { display: grid; place-items: center; width: 48px; height: 48px; cursor: pointer !important }
+.viewer button:hover { background: rgb(255 255 255 / 15%) }
+.viewer-stage { overflow: auto; padding: 0 1vw 2vh; overscroll-behavior: contain }
+.viewer-stage img { width: 100%; height: 100%; object-fit: contain; cursor: zoom-in !important }
+.viewer-stage[data-zoom=true] img { width: max(1280px,160vw); height: auto; max-width: none; cursor: zoom-out !important }
+.next-project {
+  display: grid;
+  position: relative;
+  grid-template-columns: minmax(0,1fr) auto;
+  gap: 2rem;
+  align-items: end;
+  padding: var(--chapter) var(--inset);
+  background: #030303;
+  isolation: isolate;
+  color: white;
+  overflow: hidden;
+}
+.next-project img { position: absolute; z-index: -1; right: 0; height: 100%; width: 58%; object-fit: cover; opacity: .38; mask-image: linear-gradient(to right,transparent,#030303); transition: transform .45s }
+.next-project h2 { font: 700 clamp(2.25rem,7.5vw,8rem)/.98 var(--reading); letter-spacing: -.06em; margin-block: 1.4rem; text-wrap: balance }
+.next-project span { font: var(--label); letter-spacing: .13em; text-transform: uppercase }
+.next-action { display: flex; align-items: center; gap: 1rem; border-bottom: 1px solid; padding-bottom: .5rem }
+.next-project:focus-visible { outline-offset: -4px }
+.next-project:hover img { transform: scale(1.035) }
+@media (max-width: 740px) {
+  .next-project { grid-template-columns: 1fr; justify-items: start }
+  .next-project h2 { font-size: 11vw }
+  .next-project img { width: 100%; opacity: .24 }
+}
+
+.case-main {
+  max-width: 1600px;
+  width: 100%;
+  margin-inline: auto;
+  padding: clamp(7rem, 10vw, 10rem) var(--gutter) var(--chapter);
+}
+.case-main > section { margin-block: 0; padding-block: var(--chapter) 0 }
+.case-main > section:first-child { margin: 0; padding: 0; min-height: 0 }
+.case-main > section:first-child > div { margin-top: 0 }
+.case-main > section:first-child h1 { font-size: clamp(3rem,10vw,10.5rem); letter-spacing: -.055em; line-height: .9; text-shadow: none; filter: none }
+.case-main > section:first-child span.rounded-full {
+  display: inline-block; padding: 0; border: 0; background: none; box-shadow: none; font: var(--label); letter-spacing: .08em; text-transform: uppercase;
+}
+.case-main > section:first-child .border-l-2 { padding: .3em 1em; text-transform: none; font: 400 clamp(1.05rem,1.45vw,1.5rem)/1.55 var(--reading) }
+.case-main :is(h2,h3) { text-wrap: balance }
+.case-main h2.lowercase { font-size: clamp(2.5rem,5vw,5rem); letter-spacing: -.05em }
+.case-main p { text-wrap: pretty }
+.case-main p.font-sans, .case-main p.font-mono { font: 400 clamp(1rem,1.24vw,1.28rem)/1.6 var(--reading); letter-spacing: 0 }
+.case-main :is(.space-y-16,.space-y-20) > :not(:last-child) { margin-bottom: clamp(1.75rem,3.6vw,4rem) }
+.case-main img { transition-duration: .35s }
+.case-main :is(.shadow-2xl,.shadow-xl) { box-shadow: none }
+.case-main + section:not(#contact) { padding-block: 0 var(--chapter) }
+.case-main + section:not(#contact) > div { padding: clamp(1.25rem,4vw,4rem) }
+#contact { padding: var(--chapter) var(--inset) }
+#contact h2 { font-size: clamp(2.6rem, min(13.5vw,10rem),10rem); line-height: .97 }
+#contact a, footer a { min-height: 44px; display: inline-flex; align-items: center; overflow-wrap: anywhere }
+#contact > div:last-child { margin-top: clamp(2rem,6vw,6rem) }
+#contact :is(.text-white\/30,.text-white\/40) { color: rgb(255 255 255 / 70%) }
+.discoproject #hero { padding-block: clamp(2rem,8vw,9rem); min-height: min(72vh,820px); align-items: center }
+.discoproject [data-testid=g400-image-area] > div:last-child { padding: 0 }
+.discoproject [data-testid=g400-image-area] img { translate: 0; padding: 0 }
+.discoproject .hotspot:focus-within { z-index: 40 }
+.olfaproject #overview .md\:col-span-12 { grid-column: 1/-1; display: grid; grid-template-columns: 1fr 1fr; align-items: end; column-gap: 5vw }
+.olfaproject #overview h1 { font-size: clamp(4rem,12vw,12rem) }
+.olfaproject #overview .md\:col-span-12 > :not(p) { grid-column: 1 }
+.olfaproject #overview p { grid-column: 2; grid-row: 2 / 4; font-size: clamp(1.3rem,2.15vw,2.35rem); line-height: 1.36; padding: 0; max-width: 30ch }
+.olfaproject #pitch-deck { padding-top: clamp(2rem,5vw,5rem) }
+.olfaproject #pitch-deck > div { max-width: 1280px; gap: clamp(1rem,3vw,3rem) }
+.olfaproject #pitch-deck img { transform: none }
+.sirajproject #hero { padding-top: 1.5rem }
+.sirajproject #ideation { margin-top: var(--chapter); padding-top: 3rem }
+.sirajproject #drawings button { padding: 1rem }
+.kuromiproject #our-photos { border-radius: .5rem }
+.kuromiproject #gallery button:last-child { width: 100% }
+.competitionproject #hero { display: grid; grid-template-columns: 1fr 46%; align-items: center; gap: 4vw }
+.competitionproject #hero h1 { font-size: min(8.25vw,8.25rem) }
+.competitionproject #hero .installation { width: 100%; grid-column: 2; grid-row: 1 }
+.competitionproject #hero .md\:col-span-8 { grid-column: 1/-1 }
+.competitionproject #environments img { position: static; height: auto; object-fit: contain }
+.competitionproject #environments .group > div { position: static; border: none; padding: 1rem }
+:is(.football,.guitar) h1 { font-size: clamp(2.35rem,8.5vw,8rem) }
+:is(.football,.guitar) h1 span { color: rgb(255 255 255 / 68%) }
+@media (max-width: 767px) {
+  .case-main > section:first-child h1 { font-size: 17vw }
+  .discoproject #hero { min-height: 0; padding: 0 0 3rem }
+  .discoproject #hero h1 { font-size: 23vw }
+  .discoproject #hero > div:last-child { bottom: 0; right: 0 }
+  .olfaproject #overview .md\:col-span-12 { display: block }
+  .olfaproject #overview p { margin-top: 1.8rem }
+  .olfaproject #overview h1 { font-size: 21vw }
+  .competitionproject #hero { grid-template-columns: 1fr; gap: 2rem }
+  .competitionproject #hero h1 { font-size: 16vw }
+  .competitionproject #hero .installation { grid-column: 1; grid-row: 2 }
+  .sirajproject #hero h1 { font-size: 22vw }
+  .kuromiproject #our-photos > div { height: auto; aspect-ratio: 4/3 }
+  .case-main .gap-16 { gap: 2rem }
+  .case-main .mt-16 { margin-top: 2rem }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important }
+  .custom-cursor { display: none }
+  html * { cursor: auto !important }
+}
+
+/* External originals remain directly accessible if embedding is blocked. */
+.media-link, .embed a, .embed button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: .75rem;
+  font: var(--label);
+  text-decoration: underline;
+  text-underline-offset: .3em;
+}
+.media-link { position: relative; z-index: 5 }
+.embed { width: 100%; display: grid; align-content: center; gap: .5rem; justify-items: center; padding: 1rem }
+.embed iframe { width: 100%; height: clamp(18rem,45vh,34rem); border: 0 }
+.embed button { border: 1px solid; text-decoration: none }
+.guitar .group:has(.embed) { display: grid; align-items: center }
+.guitar .embed iframe { height: clamp(10rem,26vw,19rem) }
+.kuromiproject div:has(> .media-link),
+.kuromiproject .grid:has(> div > .media-link),
+.kuromiproject #our-photos:has(.media-link) > div {
+  height: auto; min-height: 0; aspect-ratio: auto; padding: 0; margin: 0; background: none; opacity: 1;
+}
+.kuromiproject #our-photos:has(.media-link) :is(.absolute,p) { display: none }
+.kuromiproject #our-photos:has(.media-link) > div > div { height: auto }
+.kuromiproject :is(#gallery,#mockups) button:has(.media-link) { border-bottom: 1px solid rgb(255 255 255 / 20%); border-radius: 0 }
+.football .group:has(.media-link) { min-height: 56px; background: none; border-radius: 0; border-width: 0 0 1px }
+.football .group:has(.media-link) > div { display: none }
+.football .group:has(.media-link) { grid-column: auto }
+.viewer-stage .media-link { margin: 20vh auto; display: flex }
+#contact h2 .text-transparent { -webkit-text-stroke-width: 1px }
+@media (min-width: 768px) and (max-width: 1050px) {
+  .home .identity h1 { font-size: 11vw }
+}
+
+.discoproject .hotspot:hover { z-index: 42 }
+.case-main .hotspot p { font: .8rem/1.35 var(--reading) }
+.case-main .hotspot { width: 0; height: 0 }
+.case-main .hotspot button { flex: none; align-self: flex-start }
+.sirajproject #hero .glass-card { background: none; border: 0 }
+.sirajproject #hero .glass-card::before { display: none }
+.olfaproject #pitch-deck > div { margin-inline: auto }
+.olfaproject #pitch-deck > div > div { margin-block: 0 }
+@media (max-width: 767px) {
+  .sirajproject #hero .space-y-8 > :not(:last-child) { margin-bottom: 1.25rem }
+  .sirajproject #hero .mt-8 { margin-top: 0 }
+  .sirajproject #hero p { padding-top: 0 }
+  .sirajproject #hero .gap-10 { gap: 1.25rem }
+  .sirajproject #hero .gap-12 { gap: 2rem }
+  .sirajproject #cad .grid { gap: 1rem }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home .preview { display: none }
+  .kuromiproject #our-photos .absolute.z-10 { display: none }
+}

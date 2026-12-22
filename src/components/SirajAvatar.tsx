@@ -1,7 +1,7 @@
 import React, { Suspense, useRef, useEffect, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Environment, ContactShadows, useGLTF, useAnimations, Float } from "@react-three/drei";
-import { motion, AnimatePresence, useScroll } from "motion/react";
+import { Environment, Lightformer, useGLTF, useAnimations } from "@react-three/drei";
+import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import * as THREE from "three";
 
 class ErrorBoundary extends React.Component<{children: React.ReactNode, fallback: React.ReactNode}, {hasError: boolean}> {
@@ -205,6 +205,7 @@ interface SirajAvatarProps {
 }
 
 export function SirajAvatar({ modelUrl = "/my_avatar.glb", isLightOn }: SirajAvatarProps) {
+  const reduced = useReducedMotion();
   const [showBubble, setShowBubble] = useState(false);
   const [hasDismissed, setHasDismissed] = useState(false);
 
@@ -249,7 +250,12 @@ export function SirajAvatar({ modelUrl = "/my_avatar.glb", isLightOn }: SirajAva
               )}
             </AnimatePresence>
 
-        <Canvas camera={{ position: [0, 0, 5], fov: 45 }} style={{ pointerEvents: 'none' }}>
+        <Canvas frameloop={reduced ? "demand" : "always"} dpr={[1, 1.5]}
+          camera={{ position: [0, 0, 5], fov: 45 }}
+          gl={{ alpha: true, antialias: true }}
+          onCreated={({ gl }) => gl.setClearColor(0x000000, 0)}
+          style={{ pointerEvents: 'none' }}
+        >
           <ambientLight intensity={1.5} />
           <spotLight
             position={[10, 10, 10]}
@@ -263,7 +269,11 @@ export function SirajAvatar({ modelUrl = "/my_avatar.glb", isLightOn }: SirajAva
 
           <SirajRiggedGroup modelUrl={modelUrl} hasDismissed={hasDismissed} />
 
-          <Environment preset="city" />
+          <Environment resolution={128}>
+          <Lightformer intensity={2} position={[0, 5, -5]} scale={[10, 10, 1]} />
+          <Lightformer intensity={1.5} position={[-5, 0, 0]} scale={[10, 10, 1]} />
+          <Lightformer intensity={1.5} position={[5, 0, 0]} scale={[10, 10, 1]} />
+        </Environment>
         </Canvas>
 
       </div>

@@ -15,6 +15,7 @@ export default function CustomCursor({ color = '#D4AF37' }: CustomCursorProps) {
   const cursorYSpring = useSpring(cursorY, springConfig);
 
   useEffect(() => {
+    if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
     const moveCursor = (e: MouseEvent) => {
       cursorX.set(e.clientX);
       cursorY.set(e.clientY);
@@ -83,7 +84,8 @@ export default function CustomCursor({ color = '#D4AF37' }: CustomCursorProps) {
   return (
     <>
       <motion.div
-        className="fixed top-0 left-0 w-2 h-2 rounded-full pointer-events-none z-[9999] mix-blend-difference"
+        aria-hidden="true"
+        className="custom-cursor fixed top-0 left-0 w-2 h-2 rounded-full pointer-events-none z-[9999] mix-blend-difference"
         style={{
           backgroundColor: color,
           x: cursorX,
@@ -93,10 +95,10 @@ export default function CustomCursor({ color = '#D4AF37' }: CustomCursorProps) {
         }}
       />
       <motion.div
-        className="fixed top-0 left-0 border rounded-full pointer-events-none z-[9998]"
+        aria-hidden="true"
+        className="custom-cursor fixed top-0 left-0 w-10 h-10 border rounded-full pointer-events-none z-[9998]"
         animate={{
-          width: isHovered ? 60 : 40,
-          height: isHovered ? 60 : 40,
+          scale: isHovered ? 1.4 : 1,
           backgroundColor: isHovered ? backgroundColorHover : backgroundColorNormal,
         }}
         style={{
