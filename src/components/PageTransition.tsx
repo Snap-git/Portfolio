@@ -1,26 +1,17 @@
-import { motion } from 'motion/react';
-import { ReactNode } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
+import type { ReactNode } from 'react';
+import ScrollToTop from './ScrollToTop';
 
 export default function PageTransition({ children }: { children: ReactNode }) {
+  const reduced = useReducedMotion();
   return (
     <>
-      {/* Incoming curtain (reveals the new page) */}
-      <motion.div
-        initial={{ height: "100vh" }}
-        animate={{ height: "0vh", top: 0 }}
-        exit={{ height: "0vh", top: 0 }}
-        transition={{ duration: 0.8, ease: [0.76, 0, 0.24, 1] }}
-        className="fixed inset-x-0 top-0 z-[9998] bg-[#030303] pointer-events-none"
-      />
-      
-      {/* Outgoing curtain (covers the old page) */}
-      <motion.div
-        initial={{ height: "0vh", top: "100vh" }}
-        animate={{ height: "0vh", top: "100vh" }}
-        exit={{ height: "100vh", top: 0 }}
-        transition={{ duration: 0.8, ease: [0.76, 0, 0.24, 1] }}
-        className="fixed inset-x-0 bottom-0 z-[9999] bg-[#030303] pointer-events-none"
-      />
+      <ScrollToTop />
+      {!reduced && <motion.div aria-hidden
+        className="fixed inset-0 z-[9998] bg-[#030303] pointer-events-none"
+        initial={{ y: '0%' }} animate={{ y: '-100%' }} exit={{ y: ['100%', '0%'] }}
+        transition={{ duration: 0.38, ease: [0.76, 0, 0.24, 1] }}
+      />}
       {children}
     </>
   );

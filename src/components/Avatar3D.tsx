@@ -1,7 +1,7 @@
 import React, { Suspense, useRef, useEffect, useState } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
-import { Environment, ContactShadows, useGLTF, useAnimations, Float, Html } from "@react-three/drei";
-import { useScroll, useTransform, useSpring, motion, AnimatePresence } from "motion/react";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { Environment, Lightformer, ContactShadows, useGLTF, useAnimations, Float, Html } from "@react-three/drei";
+import { useReducedMotion, useScroll, useTransform, useSpring, motion, AnimatePresence } from "motion/react";
 import * as THREE from "three";
 
 const THOUGHTS = [
@@ -28,6 +28,7 @@ const THOUGHTS = [
 ];
 
 function ThoughtBubble() {
+  const mobile = useThree(state => state.size.width < 768);
   const [thought, setThought] = useState("");
   const [visible, setVisible] = useState(false);
 
@@ -60,14 +61,14 @@ function ThoughtBubble() {
   }, []);
 
   return (
-    <Html position={[1.9, 1.7, 0]} center pointerEvents="none" zIndexRange={[100, 0]}>
+    <Html position={mobile ? [-2, 1.8, 0] : [1.35, 2.05, 0]} center pointerEvents="none" zIndexRange={[100, 0]}>
       <AnimatePresence>
         {visible && (
           <motion.div
             initial={{ opacity: 0, scale: 0.8, y: 10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.8, y: 10 }}
-            className="bg-black/60 backdrop-blur-xl border border-white/20 text-white px-5 py-3 rounded-[20px] text-sm font-mono whitespace-nowrap shadow-2xl relative"
+            className="bg-black/60 backdrop-blur-xl border border-white/20 text-white px-5 py-3 rounded-[20px] text-sm font-mono w-max max-w-[min(44vw,13rem)] whitespace-normal relative"
           >
             {thought}
             <div className="absolute top-1/2 -left-1.5 -translate-y-1/2 w-3 h-3 bg-black/80 border-l border-b border-white/20 rotate-45 -z-10" />
@@ -115,8 +116,13 @@ function Model({ url }: { url: string }) {
 
   useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
-      mouse.current.x = (e.clientX / window.innerWidth) * 2 - 1;
-      mouse.current.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      // Track from the avatar's screen-space head position. The camera stays
+      // fixed while the avatar sits off-centre in the hero composition.
+      const mobile = window.innerWidth < 768;
+      const headX = window.innerWidth * (mobile ? 0.72 : 0.68);
+      const headY = window.innerHeight * (mobile ? 0.68 : 0.39);
+      mouse.current.x = THREE.MathUtils.clamp((e.clientX - headX) / (window.innerWidth * 0.5), -1, 1);
+      mouse.current.y = THREE.MathUtils.clamp((headY - e.clientY) / (window.innerHeight * 0.5), -1, 1);
     };
     window.addEventListener('mousemove', handleMouseMove);
     return () => window.removeEventListener('mousemove', handleMouseMove);
@@ -234,6 +240,7 @@ function PlaceholderCard() {
 
 function RiggedGroup({ modelUrl }: { modelUrl: string }) {
   const groupRef = useRef<THREE.Group>(null);
+  const { size, viewport } = useThree();
   
   const { scrollYProgress } = useScroll();
   const smoothScroll = useSpring(scrollYProgress, {
@@ -245,17 +252,23 @@ function RiggedGroup({ modelUrl }: { modelUrl: string }) {
   const rotationY = useTransform(smoothScroll, [0, 1], [-0.2, 0.1]);
   const rotationX = useTransform(smoothScroll, [0, 1], [0.05, -0.05]);
   const positionY = useTransform(smoothScroll, [0, 1], [-0.2, -0.8]);
-  const positionX = useTransform(smoothScroll, [0, 1], [2, 1.5]);
+  const positionX = useTransform(smoothScroll, [0, 1], [.25, .215]);
   const scale = useTransform(smoothScroll, [0, 1], [1, 1.1]);
 
   useFrame((state) => {
     if (groupRef.current) {
+      const isMobile = size.width < 768;
+      const mobileScale = isMobile ? THREE.MathUtils.clamp(size.width / 700, 0.46, 0.62) : 1;
+      const compactMobile = size.width < 360;
+      const horizontalOffset = isMobile ? (compactMobile ? .19 : .22) : positionX.get();
+      const mobileYOffset = isMobile ? viewport.height * (compactMobile ? 0.25 : 0.2) : 0;
+
       groupRef.current.rotation.y = rotationY.get() + Math.sin(state.clock.elapsedTime * 0.5) * 0.02;
       groupRef.current.rotation.x = rotationX.get();
-      groupRef.current.position.y = positionY.get() + Math.sin(state.clock.elapsedTime * 1) * 0.03;
-      groupRef.current.position.x = positionX.get();
+      groupRef.current.position.y = positionY.get() - mobileYOffset + Math.sin(state.clock.elapsedTime * 1) * 0.03;
+      groupRef.current.position.x = viewport.width * horizontalOffset;
       const s = scale.get();
-      groupRef.current.scale.set(s, s, s);
+      groupRef.current.scale.set(s * mobileScale, s * mobileScale, s * mobileScale);
     }
   });
 
@@ -277,9 +290,19 @@ interface Avatar3DProps {
 }
 
 export function Avatar3D({ modelUrl = "/my_avatar.glb" }: Avatar3DProps) {
+  const reduced = useReducedMotion();
+  const [visible, setVisible] = useState(true);
+  useEffect(() => {
+    const hero = document.querySelector('.identity');
+    if (!hero) return;
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
+    observer.observe(hero);
+    return () => observer.disconnect();
+  }, []);
   return (
-    <div className="fixed inset-0 z-0 pointer-events-none w-full h-full text-white">
-      <Canvas camera={{ position: [0, 0, 10], fov: 45 }}>
+    <ErrorBoundary fallback={null}>
+      <div aria-hidden="true" className="avatar-stage fixed inset-0 z-0 pointer-events-none w-full h-full text-white">
+        <Canvas dpr={[1, 1.5]} frameloop={reduced || !visible ? 'demand' : 'always'} camera={{ position: [0, 0, 10], fov: 45 }}>
         <ambientLight intensity={1.5} />
         <spotLight
           position={[10, 10, 10]}
@@ -301,9 +324,16 @@ export function Avatar3D({ modelUrl = "/my_avatar.glb" }: Avatar3DProps) {
           far={5}
           color="#000000"
         />
-        <Environment preset="city" />
-      </Canvas>
-    </div>
+        {/* Generate the reflection environment locally; the remote city preset
+            can reject after mount and take down the WebGL scene. */}
+        <Environment resolution={128}>
+          <Lightformer intensity={2} position={[0, 5, -5]} scale={[10, 10, 1]} />
+          <Lightformer intensity={1.5} position={[-5, 0, 0]} scale={[10, 10, 1]} />
+          <Lightformer intensity={1.5} position={[5, 0, 0]} scale={[10, 10, 1]} />
+        </Environment>
+        </Canvas>
+      </div>
+    </ErrorBoundary>
   );
 }
 

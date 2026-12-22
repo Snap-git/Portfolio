@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "playwright-report/senza-review/checks/build-final/index.html"
+        ],
+        "createdAt": "2026-12-21T08:45:05.336Z",
+        "reason": "Codex review: shared CSS contains the existing SIRAJ arabic-header shadow. Chromium found no text or box shadow on SENZA."
+      },
+      {
+        "rule": "overused-font",
+        "value": "instrument sans",
+        "files": [
+          "src/pages/senza/senza.css"
+        ],
+        "createdAt": "2026-12-21T08:54:11.272Z",
+        "reason": "V2 design-system source C:\\dev\\senza-stitch-export\\senza_spatial_intelligence_ui_v2_design_system.md specifies Instrument Sans for interface text"
+      }
+    ]
+  }
+}

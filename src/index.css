@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./portfolio.css";
 
 @theme {
   --color-luxe-brown: #2D241C;
@@ -8,7 +9,7 @@
   --color-luxe-light: #E8DCC4;
 
   --font-serif: "Playfair Display", serif;
-  --font-sans: "Syne", sans-serif;
+  --font-sans: "Syne", "Helvetica Neue", Arial, sans-serif;
   --font-arabic: "Noto Naskh Arabic", serif;
 
   --animate-float: float 6s ease-in-out infinite;
@@ -31,11 +32,37 @@
     scroll-behavior: smooth;
   }
   body {
-    @apply bg-luxe-dark text-luxe-light overflow-x-hidden antialiased selection:bg-luxe-gold selection:text-luxe-dark;
+    @apply bg-luxe-dark text-luxe-light antialiased selection:bg-luxe-gold selection:text-luxe-dark;
   }
   
-  *, *::before, *::after {
-    cursor: none !important;
+  @media (hover: hover) and (pointer: fine) {
+    *, *::before, *::after {
+      cursor: none !important;
+    }
+  }
+
+  @media (hover: none), (pointer: coarse) {
+    *, *::before, *::after {
+      cursor: auto !important;
+    }
+
+    .custom-cursor {
+      display: none !important;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    .animate-float,
+    .animate-spin-slow,
+    .animate-pulse-slow,
+    .animate-pulse,
+    .animate-bounce {
+      animation: none !important;
+    }
   }
 }
 
@@ -70,7 +97,6 @@
 
   .arabic-header {
     @apply font-arabic text-luxe-gold/20 select-none pointer-events-none;
-    text-shadow: 0 0 50px rgba(212, 175, 55, 0.1);
   }
 
   .btn-gradient-border {

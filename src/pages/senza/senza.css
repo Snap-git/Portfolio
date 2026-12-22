@@ -1,0 +1,111 @@
+.sz {
+  --paper: #FCF8F8;
+  --ink: #161B1E;
+  --surface-low: #F6F3F2;
+  --surface: #F0EDED;
+  --surface-high: #EBE7E7;
+  --surface-highest: #E5E2E1;
+  --white: #FFFFFF;
+  --surface-dim: #DCD9D9;
+  --on-background: #1C1B1C;
+  --secondary: #5D5E60;
+  --on-surface-variant: #44474A;
+  --outline: #74777A;
+  --outline-variant: #C4C7C9;
+  --vestibular: #D94423;
+  --spatial: #3A6B62;
+  --crowd: #A87634;
+  --train: #6C7377;
+  --gap: clamp(1.6rem, 3.8vw, 4rem);
+  color: var(--ink);
+  background: var(--paper);
+  font-family: "Instrument Sans", var(--reading);
+}
+.sz main section {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: var(--gap);
+  padding: var(--chapter) var(--inset);
+  border-top: 1px solid var(--outline-variant);
+}
+.sz .sz-dark { background: var(--surface-low) }
+.sz main .sz-hero { padding-top: clamp(6.2rem,8vw,9rem); background: var(--paper); border: 0 }
+.sz main :is(small,figcaption,a) { font: var(--label); color: var(--secondary) }
+.sz main :is(small,a) { display: block; text-transform: uppercase; letter-spacing: .085em }
+.sz main a { display: inline-flex; align-items: center; gap: .75rem; min-height: 48px; width: fit-content; border-bottom: 1px solid }
+.sz main :is(h1,h2) { font-family: Mulish, var(--reading); font-weight: 600; line-height: 1.02; text-wrap: balance; letter-spacing: -.052em }
+.sz main h1 { font-size: min(15vw,15rem); line-height: .88; margin-left: -.04em }
+.sz main h2 { font-size: clamp(2rem,5.3vw,5.25rem) }
+.sz main h3 { font: 400 clamp(1.75rem,3.4vw,4rem)/1.1 var(--font-serif); letter-spacing: -.025em }
+.sz p { font-size: clamp(1.05rem,1.36vw,1.35rem); line-height: 1.58; max-width: 54ch; text-wrap: pretty }
+.sz header, .sz-title, .sz-pair, .sz-sketches, .sz-ui-gallery { display: grid; align-items: center; gap: var(--gap); grid-template-columns: repeat(2,minmax(0,1fr)) }
+.sz header { grid-template-columns: 25% 1fr; align-items: start }
+.sz header small { padding-top: .65em }
+.sz section > p { margin-left: calc(25% + var(--gap)) }
+.sz :is(h3,p,small) + :is(p,h3) { margin-top: 1rem }
+.sz .sz-pair > p { margin-top: 0 }
+.sz-hero small span { float: right }
+.sz-title { grid-template-columns: 62% 1fr; margin-top: 2rem; gap: 4% }
+.sz-title p, .sz #chapter-10 .sz-pair p:first-child, .sz #chapter-2 .sz-pair p:first-child {
+  font: 400 clamp(1.6rem,2.65vw,3rem)/1.17 var(--font-serif);
+  letter-spacing: -.03em;
+}
+.sz-title em { color: var(--secondary) }
+.sz-wide { margin-inline: calc(-1 * var(--inset)) }
+.sz .sz-intro { grid-template-columns: 1.4fr 1fr }
+.sz-intro small { justify-self: end }
+.sz-panoramas { display: grid; gap: .75rem }
+.sz-sketches { gap: 2rem; align-items: end }
+.sz-sketches figure:first-child { grid-column: 1/-1; max-width: 1040px; justify-self: center }
+.sz-wearable { grid-template-columns: 1fr 1.245fr; align-items: start; gap: 1rem }
+.sz main figure { min-width: 0 }
+.sz main figure img, .sz main figure video { display: block; width: 100%; height: auto }
+.sz main figure > button { display: block; width: 100%; position: relative }
+.sz main figure > button::after {
+  content: '+'; position: absolute; right: .6rem; bottom: .6rem; display: grid; place-items: center;
+  font: 1.25rem/1 var(--reading); width: 2rem; height: 2rem; border: 1px solid var(--outline-variant); background: var(--paper);
+}
+.sz main figure > button:is(:hover,:focus-visible)::after, .sz-controls button:hover { color: var(--paper); background: var(--ink) }
+.sz-ui-open { outline: 1px solid var(--outline-variant) }
+.sz-ui-gallery { align-items: start; column-gap: clamp(1rem,2vw,2rem) }
+.sz-ui-feature, .sz section > .sz-screen { width: min(100%,1280px); margin-inline: auto }
+.sz figcaption { display: flex; align-items: start; justify-content: space-between; padding-top: .8rem; gap: .75rem }
+.sz figcaption p { font: inherit }
+.sz-controls { display: flex }
+.sz-controls button { display: grid; place-items: center; width: 46px; height: 46px; border: 1px solid var(--outline-variant) }
+.sz-controls button + button { border-left: none }
+.sz-controls svg { width: 18px }
+.sz-flow { display: flex; gap: 2vw }
+.sz-flow li { flex: 1; padding-block: 1.25rem; border-top: 1px solid }
+.sz .sz-flow h3 { font-size: clamp(1.5rem,2vw,2.4rem) }
+.sz-flow p { font-size: 1rem }
+.sz-layer { grid-template-columns: 1.75fr 1fr }
+.sz-layer:nth-of-type(2) { grid-template-columns: 1fr 1.75fr }
+.sz-layer:nth-of-type(2) figure { order: 2 }
+.sz-layer h3 { color: var(--crowd) }
+.sz-layer:nth-of-type(2) h3 { color: var(--vestibular) }
+.sz-layer:nth-of-type(3) h3 { color: var(--spatial) }
+.sz-working { grid-template-columns: .68fr 1.32fr; width: min(100%, 1180px); margin-inline: auto }
+.sz-working small + video { margin-top: 1rem }
+.sz-station { grid-template-columns: 1fr 1.7fr }
+@media (max-width: 1000px) {
+  .sz-flow { display: grid }
+  .sz-flow li { display: grid; grid-template-columns: 8% 28% 1fr; align-items: baseline }
+  .sz .sz-flow li > * { margin: 0 }
+  .sz-ui-gallery { grid-template-columns: 1fr }
+}
+@media (max-width: 740px) {
+  .sz main :is(header,.sz-title,.sz-pair,.sz-sketches) { grid-template-columns: minmax(0,1fr); gap: 1.5rem }
+  .sz main h2 { font-size: 8.5vw }
+  .sz section > p { margin: 0 }
+  .sz main h1 { font-size: 23vw }
+  .sz-title p { width: 85%; font-size: 7vw }
+  .sz-intro small { justify-self: start }
+  .sz-layer:nth-of-type(2) figure { order: 0 }
+  .sz-layer figure { grid-row: 2 }
+  .sz-flow li { grid-template-columns: 14% 1fr; row-gap: .6rem }
+  .sz-flow p { grid-column: 2 }
+  .sz main small { letter-spacing: .025em; font-size: .68rem }
+  .sz main figure > button::after { font-size: 1rem; width: 1.5rem; height: 1.5rem; bottom: 0; right: 0 }
+  .sz-demo-video { grid-row: 1 }
+}

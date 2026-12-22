@@ -1,32 +1,14 @@
-import { useEffect, useState, useRef } from "react";
-import {
-  motion,
-  useScroll,
-  useSpring,
-  useTransform,
-  useMotionTemplate,
-  AnimatePresence,
-} from "motion/react";
-import {
-  ArrowRight,
-  Download,
-  Instagram,
-  Linkedin,
-  Globe,
-  ChevronDown,
-  Award,
-  Zap,
-  Shield,
-  Sparkles,
-  ArrowLeft,
-  Paintbrush,
-  X,
-} from "lucide-react";
-import { Link } from "react-router-dom";
+import { Embed } from '../components/ExternalMedia';
+import Viewer from '../components/Viewer';
+import ProjectNav from '../components/ProjectNav';
+import { useState, useRef } from "react";
+import { motion, useReducedMotion, useScroll, useSpring, useTransform, AnimatePresence } from "motion/react";
+import { Instagram, Globe, ChevronDown, X } from "lucide-react";
 import CustomCursor from "../components/CustomCursor";
 import { SirajAvatar } from "../components/SirajAvatar";
 import PageTransition from "../components/PageTransition";
 import NextProjectReveal from "../components/NextProjectReveal";
+import { imageDimensionsFor } from '../utils/imageDimensions';
 
 const IMAGES = {
   // Replace these two exact URLs with your final On/Off images
@@ -38,31 +20,31 @@ const IMAGES = {
     "/images/siraj/mood/mood1.webp",
   MOOD_2:
     "/images/siraj/mood/mood2.webp",
-  NEW_MOODBOARD: "/images/siraj/moodboard_new.png",
+  NEW_MOODBOARD: "/images/siraj/moodboard_new.webp",
   MOOD_4:
     "/images/siraj/mood/mood4.webp",
   MOOD_5:
     "/images/siraj/mood/mood5.webp",
   SKETCHES:
     "/images/siraj/drafts/sketches.webp",
-  IDEATIONS: "/images/siraj/Sketches.png",
+  IDEATIONS: "/images/siraj/Sketches.webp",
   CAD_1:
-    "/images/siraj/draft_1.png",
+    "/images/siraj/draft_1.webp",
   CAD_TOP:
-    "/images/siraj/draft_2.png",
+    "/images/siraj/draft_2.webp",
   CAD_BASE:
-    "/images/siraj/draft_3.png",
-  DRAWING_1: "/images/siraj/draw_1.png",
-  DRAWING_2: "/images/siraj/draw_2.png",
-  DRAWING_3: "/images/siraj/draw_3.png",
-  STAIN_1: "/images/siraj/SS_1.jpeg",
-  STAIN_2: "/images/siraj/SS_2.jpeg",
-  STAIN_3: "/images/siraj/SS_3.jpeg",
-  STAIN_4: "/images/siraj/SS_4.jpeg",
-  MOCKUP_1: "/images/siraj/mock_1.jpeg",
-  MOCKUP_2: "/images/siraj/mock_2.jpeg",
-  MOCKUP_3: "/images/siraj/mock_3.jpeg",
-  MOCKUP_4: "/images/siraj/mock_4.jpeg",
+    "/images/siraj/draft_3.webp",
+  DRAWING_1: "/images/siraj/draw_1.webp",
+  DRAWING_2: "/images/siraj/draw_2.webp",
+  DRAWING_3: "/images/siraj/draw_3.webp",
+  STAIN_1: "/images/siraj/SS_1.webp",
+  STAIN_2: "/images/siraj/SS_2.webp",
+  STAIN_3: "/images/siraj/SS_3.webp",
+  STAIN_4: "/images/siraj/SS_4.webp",
+  MOCKUP_1: "/images/siraj/mock_1.webp",
+  MOCKUP_2: "/images/siraj/mock_2.webp",
+  MOCKUP_3: "/images/siraj/mock_3.webp",
+  MOCKUP_4: "/images/siraj/mock_4.webp",
 };
 
 const staggerContainer = {
@@ -70,7 +52,7 @@ const staggerContainer = {
   show: {
     opacity: 1,
     transition: {
-      staggerChildren: 0.15,
+      staggerChildren: 0.075,
       delayChildren: 0.1,
     },
   },
@@ -81,7 +63,7 @@ const fadeInUp: any = {
   show: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] },
+    transition: { duration: 0.48, ease: [0.16, 1, 0.3, 1] },
   },
 };
 
@@ -93,8 +75,7 @@ export default function SirajProject() {
     damping: 30,
     restDelta: 0.001,
   });
-  const [scrolled, setScrolled] = useState(false);
-  const [isLightOn, setIsLightOn] = useState(false);
+    const [isLightOn, setIsLightOn] = useState(false);
   const [lampHoverZone, setLampHoverZone] = useState<
     "dome" | "macrame" | "base" | null
   >(null);
@@ -134,14 +115,9 @@ export default function SirajProject() {
   ];
 
   // Parallax effects
+  const reduced = useReducedMotion();
   const heroY = useTransform(scrollYProgress, [0, 0.2], [0, -80]);
   const heroOpacity = useTransform(scrollYProgress, [0, 0.1], [1, 0]);
-
-  useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 50);
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
 
   return (
     <PageTransition>
@@ -160,65 +136,18 @@ export default function SirajProject() {
       />
 
       {/* Navigation */}
-      <nav
-        className={`fixed top-6 left-0 right-0 z-[90] transition-all duration-700 px-6 md:px-16 pointer-events-none ${scrolled ? "translate-y-0 opacity-100" : "translate-y-0"}`}
-      >
-        <div className="max-w-[1600px] mx-auto flex justify-between items-start md:items-center">
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            className="flex flex-col md:flex-row md:items-center gap-4 pointer-events-auto"
-          >
-            <Link
-              to="/#projects"
-              className="w-12 h-12 rounded-full bg-white/5 backdrop-blur-md border border-white/10 flex items-center justify-center hover:bg-white hover:text-black transition-all duration-500 group relative overflow-hidden"
-            >
-               <div className="absolute inset-0 bg-white translate-y-full group-hover:translate-y-0 transition-transform duration-500 ease-out" />
-               <ArrowLeft className="w-5 h-5 text-white group-hover:text-black relative z-10 transition-colors duration-500" />
-            </Link>
-            <div className="bg-white/5 backdrop-blur-md border border-white/10 px-6 py-3 rounded-full flex items-center h-12">
-               <span className="font-serif text-sm tracking-[0.3em] font-bold text-white uppercase">
-                 SIRAJ
-               </span>
-            </div>
-          </motion.div>
+      <ProjectNav title="SIRAJ" sections={{
+        "concept": "Concept", "ideation": "Ideation", "cad": "CAD", "drawings": "Drawings", "the-making": "The making"
+      }} />
 
-          <div className="hidden lg:flex items-center space-x-2 bg-white/5 backdrop-blur-md border border-white/10 rounded-full px-4 h-12 pointer-events-auto">
-            {["Concept", "Ideation", "CAD", "Drawings"].map((item, i) => (
-              <motion.a
-                key={item}
-                href={`#${item.toLowerCase()}`}
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.1 }}
-                className="px-4 py-2 rounded-full text-[10px] uppercase tracking-[0.2em] font-mono text-white/50 hover:text-black hover:bg-white transition-all duration-500"
-              >
-                {item}
-              </motion.a>
-            ))}
-          </div>
-
-          <div className="pointer-events-auto flex items-center h-12">
-             <motion.button
-               initial={{ opacity: 0 }}
-               animate={{ opacity: 1 }}
-               className="flex items-center justify-center px-8 h-full rounded-full border border-white/10 bg-white/5 backdrop-blur-md text-[10px] uppercase tracking-widest font-mono text-white hover:bg-[#D4AF37] hover:border-[#D4AF37] hover:text-black transition-all duration-500"
-               onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
-             >
-               Contact
-             </motion.button>
-          </div>
-        </div>
-      </nav>
-
-      <main className="relative mx-auto max-w-[1600px] px-8 md:px-16 pt-32 space-y-40 pb-40">
+      <main className="case-main sirajproject relative mx-auto max-w-[1600px] px-8 md:px-16 pt-32 space-y-40 pb-40">
         {/* Dynamic Hero Section */}
         <section
           id="hero"
           className="relative min-h-[85vh] flex items-center justify-between overflow-visible"
         >
           <motion.div
-            style={{ y: heroY, opacity: heroOpacity }}
+            style={reduced ? undefined : { y: heroY, opacity: heroOpacity }}
             className="w-full grid grid-cols-1 lg:grid-cols-2 gap-12 items-center z-10"
           >
             {/* Left: Massive Typography Priority */}
@@ -232,7 +161,7 @@ export default function SirajProject() {
                 <span className="text-luxe-gold/20 text-[40vw] md:text-[16rem] lg:text-[18rem] absolute -top-12 md:-top-24 -left-4 md:-left-12 arabic-header leading-none select-none opacity-40">
                   سراج
                 </span>
-                <h1 className="text-[24vw] md:text-[9rem] lg:text-[12rem] font-serif font-bold text-white leading-[0.8] tracking-tighter mix-blend-screen drop-shadow-2xl">
+                <h1 className="text-[24vw] md:text-[9rem] lg:text-[10vw] xl:text-[12rem] font-serif font-bold text-white leading-[0.8] tracking-tighter mix-blend-screen drop-shadow-2xl">
                   SIRAJ
                 </h1>
               </motion.div>
@@ -259,7 +188,7 @@ export default function SirajProject() {
                 <div className="absolute top-0 left-[100px] w-0 h-0 z-40" style={{ pointerEvents: 'none' }}>
                   <SirajAvatar isLightOn={isLightOn} />
                 </div>
-                <div
+                <button type="button" role="switch" aria-label="Lamp power" aria-checked={isLightOn}
                   className="flex items-center gap-6 cursor-pointer group w-max relative z-50 py-4 pr-12 -my-4 -ml-4 pl-4"
                   onClick={() => setIsLightOn(!isLightOn)}
                 >
@@ -278,20 +207,20 @@ export default function SirajProject() {
                         stiffness: 400,
                         damping: 35,
                       }}
-                      className={`w-9 h-9 rounded-full shadow-lg flex items-center justify-center ${isLightOn ? "bg-luxe-gold shadow-[0_0_15px_rgba(212,175,55,0.5)]" : "bg-[#1a1a1a]"}`}
+                      className={`w-9 h-9 rounded-full shadow-lg flex items-center justify-center ${isLightOn ? "bg-luxe-gold" : "bg-[#1a1a1a]"}`}
                     >
                       <div
                         className={`w-3 h-[2px] rounded-full transition-colors duration-500 ${isLightOn ? "bg-luxe-dark" : "bg-white/20"}`}
                       />
                     </motion.div>
                   </div>
-                </div>
+                </button>
 
                 <div className="flex flex-wrap items-center gap-10">
-                  <button className="bg-luxe-gold text-luxe-dark px-10 py-5 rounded-full font-bold text-[10px] uppercase tracking-[0.3em] hover:scale-105 hover:shadow-[0_0_40px_rgba(212,175,55,0.4)] transition-all transform-gpu">
+                  <a href="#concept" className="bg-luxe-gold text-luxe-dark px-10 py-5 rounded-full font-bold text-[11px] uppercase tracking-[0.3em] hover:scale-105  transition-all transform-gpu">
                     Explore Project
-                  </button>
-                  <div className="flex items-center gap-6 text-white/30 text-[10px] tracking-widest uppercase ornament-line">
+                  </a>
+                  <div className="flex items-center gap-6 text-white/65 text-[11px] tracking-widest uppercase ornament-line">
                     <span className="w-12 h-px bg-white/20" />
                     Scroll to Discover
                   </div>
@@ -309,35 +238,41 @@ export default function SirajProject() {
               <div
                 className={`absolute inset-0 blur-[150px] rounded-full transition-all duration-1000 ease-in-out ${isLightOn ? "bg-luxe-gold/20 scale-110" : "bg-transparent scale-90"}`}
               />
-              <div className="glass-card p-4 h-[75vh] max-h-[800px] w-full rounded-[3rem] group">
-                <div className="relative w-full h-full rounded-[2.5rem] overflow-hidden">
-                  {/* Light OFF Image (Default Hero with darker filter until actual images are added) */}
+              <div className="glass-card h-full w-full rounded-lg group">
+                <div className="relative w-full h-full rounded-md overflow-hidden">
+                  {/* Lamp off */}
                   <img
                     src={IMAGES.LIGHT_OFF}
-                    className="absolute inset-0 w-full h-full object-cover transition-all duration-1000 ease-in-out group-hover:scale-105"
+                    loading="eager"
+                    fetchPriority="high"
+                    decoding="async"
+                    className="absolute inset-0 w-full h-full object-contain transition-opacity duration-500"
                     style={{
                       opacity: isLightOn ? 0 : 1,
-                      filter: "brightness(0.9) saturate(0.9)",
+
                     }}
                     alt="Siraj Lamp Off"
-                  />
+                   {...imageDimensionsFor(IMAGES.LIGHT_OFF)}/>
                   {/* Light ON Image */}
                   <img
                     src={IMAGES.LIGHT_ON}
-                    className="absolute inset-0 w-full h-full object-cover transition-all duration-1000 ease-in-out group-hover:scale-105"
+                    loading="eager"
+                    fetchPriority="high"
+                    decoding="async"
+                    className="absolute inset-0 w-full h-full object-contain transition-opacity duration-500"
                     style={{
                       opacity: isLightOn ? 1 : 0,
-                      filter: "brightness(1.1)",
+
                     }}
                     alt="Siraj Lamp On"
-                  />
+                   {...imageDimensionsFor(IMAGES.LIGHT_ON)}/>
                 </div>
               </div>
             </motion.div>
           </motion.div>
 
           <div className="absolute -bottom-8 left-1/2 -translate-x-1/2 text-white/20">
-            <ChevronDown className="w-6 h-6 animate-bounce" />
+            <ChevronDown className="w-6 h-6 motion-safe:animate-bounce motion-reduce:animate-none" />
           </div>
         </section>
 
@@ -353,11 +288,11 @@ export default function SirajProject() {
             {/* Large Bento text box */}
             <motion.div
               variants={fadeInUp}
-              className="md:col-span-12 glass-card p-12 md:p-24 rounded-[3.5rem] flex flex-col justify-between items-start space-y-16 min-h-[500px]"
+              className="md:col-span-12 glass-card p-12 md:p-24 rounded-lg flex flex-col justify-between items-start space-y-16 min-h-[500px]"
             >
               <div className="space-y-8">
                 <motion.div variants={fadeInUp} className="w-full flex flex-col md:flex-row items-baseline gap-4 md:gap-16 border-t border-white/20 pt-8">
-                  <span className="text-luxe-gold font-mono text-[10px] tracking-[0.2em] uppercase shrink-0">
+                  <span className="text-luxe-gold font-mono text-[11px] tracking-[0.2em] uppercase shrink-0">
                     [ Phase 01 ]
                   </span>
                   <h2 className="text-4xl md:text-[5rem] font-sans font-light text-white tracking-tighter lowercase leading-none">
@@ -376,7 +311,7 @@ export default function SirajProject() {
                 {["Teak Wood", "Brass", "Diffused LED"].map((tag) => (
                   <span
                     key={tag}
-                    className="px-6 py-3 rounded-full bg-white/5 border border-white/10 text-[10px] text-white/60 tracking-widest uppercase font-bold hover:bg-luxe-gold hover:text-luxe-dark cursor-default transition-colors"
+                    className="px-6 py-3 rounded-full bg-white/5 border border-white/10 text-[11px] text-white/60 tracking-widest uppercase font-bold hover:bg-luxe-gold hover:text-luxe-dark cursor-default transition-colors"
                   >
                     {tag}
                   </span>
@@ -387,7 +322,7 @@ export default function SirajProject() {
             {/* INSPIRATION CANVAS (Left Side) */}
             <motion.div
               variants={fadeInUp}
-              className="md:col-span-8 glass-card rounded-[3.5rem] relative min-h-[400px] md:min-h-[600px] overflow-hidden group border border-white/5 transition-colors duration-1000"
+              className="md:col-span-8 glass-card rounded-lg relative min-h-[400px] md:min-h-[600px] overflow-hidden group border border-white/5 transition-colors duration-1000"
               style={{ backgroundColor: moodBg }}
             >
               <div className="absolute inset-0 flex items-center justify-center pointer-events-none p-4 md:p-12">
@@ -395,6 +330,8 @@ export default function SirajProject() {
                   crossOrigin="anonymous"
                   onLoad={handleMoodboardLoad}
                   src={IMAGES.NEW_MOODBOARD}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-contain opacity-100"
                   alt="Moodboard"
                   animate={{
@@ -424,7 +361,7 @@ export default function SirajProject() {
                             : "0%",
                   }}
                   transition={{ duration: 1.2, ease: "easeOut" }}
-                />
+                 {...imageDimensionsFor(IMAGES.NEW_MOODBOARD)}/>
               </div>
 
               {/* Text Overlays */}
@@ -495,11 +432,11 @@ export default function SirajProject() {
               </div>
 
               <div className="absolute inset-x-8 top-8 flex justify-between items-start pointer-events-none z-20">
-                <span className="text-[10px] uppercase tracking-[0.3em] font-bold text-white/50">
+                <span className="text-[11px] uppercase tracking-[0.3em] font-bold text-white/70">
                   Concept Mapping
                 </span>
                 <span
-                  className={`text-[10px] uppercase tracking-[0.3em] font-bold transition-colors duration-1000 ${lampHoverZone ? "text-luxe-gold" : "text-white/30"}`}
+                  className={`text-[11px] uppercase tracking-[0.3em] font-bold transition-colors duration-1000 ${lampHoverZone ? "text-luxe-gold" : "text-white/65"}`}
                 >
                   Inspiration Source
                 </span>
@@ -509,36 +446,55 @@ export default function SirajProject() {
             {/* REALIZATION LAMP (Controller) */}
             <motion.div
               variants={fadeInUp}
-              className={`md:col-span-4 glass-card rounded-[3.5rem] relative min-h-[400px] md:min-h-[600px] overflow-hidden group border transition-all duration-1000 ${lampHoverZone ? "border-luxe-gold/30 shadow-[0_0_50px_rgba(212,175,55,0.1)]" : "border-white/5"}`}
+              className={`md:col-span-4 glass-card rounded-lg relative min-h-[400px] md:min-h-[600px] overflow-hidden group border transition-all duration-1000 ${lampHoverZone ? "border-luxe-gold/30 " : "border-white/5"}`}
             >
               <div className="w-full h-full p-2 absolute inset-0">
                 <div className="relative w-full h-full rounded-[2.8rem] overflow-hidden bg-[#0A0A0A]">
                   <img
                     src={IMAGES.LIGHT_OFF}
+                    loading="lazy"
+                    decoding="async"
                     className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-[1.5s] ${lampHoverZone ? "opacity-0" : "opacity-100"}`}
                     alt="Lamp Off"
-                  />
+                   {...imageDimensionsFor(IMAGES.LIGHT_OFF)}/>
                   <img
                     src={IMAGES.LIGHT_ON}
+                    loading="lazy"
+                    decoding="async"
                     className={`absolute inset-0 w-full h-full object-cover transition-all duration-[1.5s] ease-in-out ${lampHoverZone ? "opacity-100 scale-105" : "opacity-0 scale-100"}`}
                     alt="Lamp On"
-                  />
+                   {...imageDimensionsFor(IMAGES.LIGHT_ON)}/>
 
                   {/* Hover Zones */}
-                  <div
-                    className="absolute inset-x-0 top-0 h-[35%] z-30 cursor-crosshair"
+                  <button
+                    type="button"
+                    aria-label="Preview the lamp dome lighting"
+                    className="absolute inset-x-0 top-0 h-[35%] z-30 cursor-crosshair bg-transparent focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-luxe-gold"
                     onMouseEnter={() => setLampHoverZone("dome")}
                     onMouseLeave={() => setLampHoverZone(null)}
+                    onFocus={() => setLampHoverZone("dome")}
+                    onBlur={() => setLampHoverZone(null)}
+                    onTouchStart={() => setLampHoverZone("dome")}
                   />
-                  <div
-                    className="absolute inset-x-0 top-[35%] h-[35%] z-30 cursor-crosshair"
+                  <button
+                    type="button"
+                    aria-label="Preview the lamp macramé lighting"
+                    className="absolute inset-x-0 top-[35%] h-[35%] z-30 cursor-crosshair bg-transparent focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-luxe-gold"
                     onMouseEnter={() => setLampHoverZone("macrame")}
                     onMouseLeave={() => setLampHoverZone(null)}
+                    onFocus={() => setLampHoverZone("macrame")}
+                    onBlur={() => setLampHoverZone(null)}
+                    onTouchStart={() => setLampHoverZone("macrame")}
                   />
-                  <div
-                    className="absolute inset-x-0 bottom-0 h-[30%] z-30 cursor-crosshair"
+                  <button
+                    type="button"
+                    aria-label="Preview the lamp base lighting"
+                    className="absolute inset-x-0 bottom-0 h-[30%] z-30 cursor-crosshair bg-transparent focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-luxe-gold"
                     onMouseEnter={() => setLampHoverZone("base")}
                     onMouseLeave={() => setLampHoverZone(null)}
+                    onFocus={() => setLampHoverZone("base")}
+                    onBlur={() => setLampHoverZone(null)}
+                    onTouchStart={() => setLampHoverZone("base")}
                   />
 
                   <div
@@ -549,7 +505,7 @@ export default function SirajProject() {
 
               <div className="absolute inset-0 p-10 flex flex-col justify-between pointer-events-none z-20">
                 <div className="flex justify-between items-start">
-                  <span className="text-[10px] uppercase tracking-[0.3em] font-bold text-white/50">
+                  <span className="text-[11px] uppercase tracking-[0.3em] font-bold text-white/70">
                     Interact
                   </span>
                 </div>
@@ -564,19 +520,18 @@ export default function SirajProject() {
                   {/* Indicator Dots */}
                   <div className="flex gap-2 items-center">
                     <div
-                      className={`w-2 h-2 rounded-full transition-colors duration-500 ${lampHoverZone === "dome" ? "bg-luxe-gold shadow-[0_0_10px_#D4AF37]" : "bg-white/20"}`}
+                      className={`w-2 h-2 rounded-full transition-colors duration-500 ${lampHoverZone === "dome" ? "bg-luxe-gold " : "bg-white/20"}`}
                     />
                     <div
-                      className={`w-2 h-2 rounded-full transition-colors duration-500 ${lampHoverZone === "macrame" ? "bg-luxe-gold shadow-[0_0_10px_#D4AF37]" : "bg-white/20"}`}
+                      className={`w-2 h-2 rounded-full transition-colors duration-500 ${lampHoverZone === "macrame" ? "bg-luxe-gold " : "bg-white/20"}`}
                     />
                     <div
-                      className={`w-2 h-2 rounded-full transition-colors duration-500 ${lampHoverZone === "base" ? "bg-luxe-gold shadow-[0_0_10px_#D4AF37]" : "bg-white/20"}`}
+                      className={`w-2 h-2 rounded-full transition-colors duration-500 ${lampHoverZone === "base" ? "bg-luxe-gold " : "bg-white/20"}`}
                     />
                   </div>
                 </div>
               </div>
             </motion.div>
-
 
           </motion.div>
         </section>
@@ -587,7 +542,7 @@ export default function SirajProject() {
             <div className="flex flex-col lg:flex-row justify-between lg:items-end gap-12">
               <div className="space-y-8 max-w-2xl">
                 <motion.div variants={fadeInUp} className="w-full flex flex-col md:flex-row items-baseline gap-4 md:gap-16 border-t border-white/20 pt-8 mt-[-32px]">
-                  <span className="text-luxe-gold font-mono text-[10px] tracking-[0.2em] uppercase shrink-0">
+                  <span className="text-luxe-gold font-mono text-[11px] tracking-[0.2em] uppercase shrink-0">
                     [ Phase 02 ]
                   </span>
                   <h2 className="text-4xl md:text-[5rem] font-sans font-light text-white tracking-tighter lowercase leading-none">
@@ -601,7 +556,7 @@ export default function SirajProject() {
                 </p>
                 <div className="flex items-center gap-4 text-luxe-gold/80 italic font-serif">
                   <span className="w-2 h-2 rounded-full bg-luxe-gold animate-pulse" />
-                  <span className="text-lg">Hover over the sketches to view design notes</span>
+                  <span className="text-lg">Explore the sketches to view design notes</span>
                 </div>
               </div>
             </div>
@@ -610,34 +565,42 @@ export default function SirajProject() {
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              className="relative w-full glass-card p-4 md:p-8 rounded-[3rem] md:rounded-[4rem]"
+              className="relative w-full glass-card p-4 md:p-8 rounded-lg md:rounded-[4rem]"
             >
               <div className="absolute -top-20 -left-10 md:-left-32 text-[10rem] md:text-[15rem] arabic-header opacity-[0.03] rotate-12 pointer-events-none z-0">
                 فكرة
               </div>
-              <div className="relative z-10 w-full overflow-hidden bg-[#faf8f5] rounded-[2rem] md:rounded-[3rem]">
+              <div className="relative z-10 w-full overflow-hidden bg-[#faf8f5] rounded-lg md:rounded-lg">
                 <img
                   src={IMAGES.IDEATIONS}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-auto object-contain mix-blend-multiply"
                   style={{ imageRendering: '-webkit-optimize-contrast', transform: 'translateZ(0)' }}
                   alt="Ideations"
-                />
-                
+                 {...imageDimensionsFor(IMAGES.IDEATIONS)}/>
+
                 {/* 2x5 Grid Overlay */}
                 <div className="absolute inset-0 grid grid-cols-5 grid-rows-2">
                   {ideationOpinions.map((opinion, index) => (
-                    <div
+                    <button
+                      type="button"
                       key={index}
-                      className="relative cursor-crosshair group flex items-center justify-center p-4 transition-all duration-300 hover:bg-black/5"
+                      aria-label={`Show design note: ${opinion}`}
+                      aria-pressed={hoveredIdeation === index}
+                      className="relative min-w-0 min-h-0 h-full w-full appearance-none border-0 bg-transparent p-4 text-inherit cursor-crosshair group flex items-center justify-center transition-all duration-300 hover:bg-black/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-luxe-gold"
                       onMouseEnter={() => setHoveredIdeation(index)}
                       onMouseLeave={() => setHoveredIdeation(null)}
+                      onFocus={() => setHoveredIdeation(index)}
+                      onBlur={() => setHoveredIdeation(null)}
+                      onTouchStart={() => setHoveredIdeation(index)}
                     >
                       {/* Background dimming for unhovered items */}
-                      <div 
+                      <div
                         className={`absolute inset-0 bg-black/40 transition-opacity duration-500 pointer-events-none
                           ${hoveredIdeation !== null && hoveredIdeation !== index ? "opacity-100" : "opacity-0"}`}
                       />
-                      
+
                       <AnimatePresence>
                         {hoveredIdeation === index && (
                           <motion.div
@@ -654,7 +617,7 @@ export default function SirajProject() {
                           </motion.div>
                         )}
                       </AnimatePresence>
-                    </div>
+                    </button>
                   ))}
                 </div>
               </div>
@@ -666,7 +629,7 @@ export default function SirajProject() {
         <section id="cad" className="pt-20">
           <div className="space-y-20">
             <motion.div variants={fadeInUp} className="w-full flex flex-col md:flex-row items-baseline gap-4 md:gap-16 border-t border-white/20 pt-8">
-              <span className="text-luxe-gold font-mono text-[10px] tracking-[0.2em] uppercase shrink-0">
+              <span className="text-luxe-gold font-mono text-[11px] tracking-[0.2em] uppercase shrink-0">
                 [ Phase 03 ]
               </span>
               <h2 className="text-4xl md:text-[5rem] font-sans font-light text-white tracking-tighter lowercase leading-none">
@@ -679,7 +642,7 @@ export default function SirajProject() {
               <motion.div
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                className="lg:col-span-4 glass-card rounded-[3.5rem] p-10 flex flex-col justify-between"
+                className="lg:col-span-4 glass-card rounded-lg p-10 flex flex-col justify-between"
               >
                 <div className="space-y-6">
                   <h4 className="text-white font-serif text-3xl">
@@ -695,7 +658,7 @@ export default function SirajProject() {
                         key={spec.name}
                         className="flex justify-between items-center text-sm uppercase tracking-widest"
                       >
-                        <span className="text-white/40 font-bold">
+                        <span className="text-white/65 font-bold">
                           {spec.name}
                         </span>
                         <span className="text-white/80">{spec.val}</span>
@@ -706,9 +669,11 @@ export default function SirajProject() {
                 <div className="mt-12 opacity-80 mix-blend-screen bg-white/5 rounded-2xl p-6">
                   <img
                     src={IMAGES.CAD_1}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-auto object-contain"
                     alt="CAD Isolated"
-                  />
+                   {...imageDimensionsFor(IMAGES.CAD_1)}/>
                 </div>
               </motion.div>
 
@@ -718,34 +683,38 @@ export default function SirajProject() {
                   initial={{ opacity: 0, y: 30 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.2 }}
-                  className="col-span-2 glass-card rounded-[3.5rem] overflow-hidden h-[500px] flex items-center justify-center p-0 relative"
+                  className="col-span-2 overflow-hidden flex items-center justify-center p-0 relative"
                 >
-                  <iframe src="https://my.spline.design/untitled-2n4b53tMVssCcNwbWdfJPwI6/" frameBorder="0" width="100%" height="100%" className="absolute inset-0 w-full h-full pointer-events-auto" />
+                  <Embed title="Interactive SIRAJ lamp model" src="https://my.spline.design/untitled-2n4b53tMVssCcNwbWdfJPwI6/" />
                 </motion.div>
 
                 <motion.div
                   initial={{ opacity: 0, y: 30 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.3 }}
-                  className="glass-card rounded-[3.5rem] overflow-hidden h-[300px]"
+                  className="glass-card rounded-lg overflow-hidden h-[300px]"
                 >
                   <img
                     src={IMAGES.CAD_TOP}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover opacity-80 hover:opacity-100 transition-all duration-700 hover:scale-105"
                     alt="CAD Top"
-                  />
+                   {...imageDimensionsFor(IMAGES.CAD_TOP)}/>
                 </motion.div>
                 <motion.div
                   initial={{ opacity: 0, y: 30 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.4 }}
-                  className="glass-card rounded-[3.5rem] overflow-hidden h-[300px]"
+                  className="glass-card rounded-lg overflow-hidden h-[300px]"
                 >
                   <img
                     src={IMAGES.CAD_BASE}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover opacity-80 hover:opacity-100 transition-all duration-700 hover:scale-105"
                     alt="CAD Base"
-                  />
+                   {...imageDimensionsFor(IMAGES.CAD_BASE)}/>
                 </motion.div>
               </div>
             </div>
@@ -768,10 +737,10 @@ export default function SirajProject() {
               Working Drawings
             </motion.h2>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
-              <motion.div
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+              <motion.button type="button"
                 variants={fadeInUp}
-                className="glass-card !bg-white/90 rounded-[3rem] overflow-hidden flex items-center justify-center min-h-[400px] shadow-2xl hover:!bg-white transition-colors duration-500 cursor-pointer p-8 group relative"
+                className="glass-card !bg-white/90 rounded-lg overflow-hidden flex items-center justify-center shadow-sm hover:!bg-white transition-colors duration-500 cursor-pointer p-8 group relative"
                 onClick={() => setSelectedDrawing(IMAGES.DRAWING_1)}
               >
                 <div className="absolute inset-0 bg-black/5 opacity-0 group-hover:opacity-100 transition-opacity z-10 flex items-center justify-center">
@@ -779,13 +748,15 @@ export default function SirajProject() {
                 </div>
                 <img
                   src={IMAGES.DRAWING_1}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-auto mix-blend-multiply opacity-90 transition-transform duration-500 group-hover:scale-105"
                   alt="Working Drawing 1"
-                />
-              </motion.div>
-              <motion.div
+                 {...imageDimensionsFor(IMAGES.DRAWING_1)}/>
+              </motion.button>
+              <motion.button type="button"
                 variants={fadeInUp}
-                className="glass-card !bg-white/90 rounded-[3rem] overflow-hidden flex items-center justify-center min-h-[400px] shadow-2xl hover:!bg-white transition-colors duration-500 cursor-pointer p-8 group relative"
+                className="glass-card !bg-white/90 rounded-lg overflow-hidden flex items-center justify-center shadow-sm hover:!bg-white transition-colors duration-500 cursor-pointer p-8 group relative"
                 onClick={() => setSelectedDrawing(IMAGES.DRAWING_2)}
               >
                 <div className="absolute inset-0 bg-black/5 opacity-0 group-hover:opacity-100 transition-opacity z-10 flex items-center justify-center">
@@ -793,13 +764,15 @@ export default function SirajProject() {
                 </div>
                 <img
                   src={IMAGES.DRAWING_2}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-auto mix-blend-multiply opacity-90 transition-transform duration-500 group-hover:scale-105"
                   alt="Working Drawing 2"
-                />
-              </motion.div>
-              <motion.div
+                 {...imageDimensionsFor(IMAGES.DRAWING_2)}/>
+              </motion.button>
+              <motion.button type="button"
                 variants={fadeInUp}
-                className="glass-card !bg-white/90 rounded-[3rem] overflow-hidden flex items-center justify-center min-h-[400px] shadow-2xl hover:!bg-white transition-colors duration-500 cursor-pointer p-8 relative group"
+                className="glass-card !bg-white/90 rounded-lg overflow-hidden flex items-center justify-center shadow-sm hover:!bg-white transition-colors duration-500 cursor-pointer p-8 relative group"
                 onClick={() => setSelectedDrawing(IMAGES.DRAWING_3)}
               >
                 <div className="absolute inset-0 bg-black/5 opacity-0 group-hover:opacity-100 transition-opacity z-10 flex items-center justify-center">
@@ -807,10 +780,12 @@ export default function SirajProject() {
                 </div>
                 <img
                   src={IMAGES.DRAWING_3}
+                  loading="lazy"
+                  decoding="async"
                   className="w-[85%] h-auto mix-blend-multiply opacity-90 transition-transform duration-500 group-hover:scale-105"
                   alt="Working Drawing 3"
-                />
-              </motion.div>
+                 {...imageDimensionsFor(IMAGES.DRAWING_3)}/>
+              </motion.button>
             </div>
           </motion.div>
         </section>
@@ -825,7 +800,7 @@ export default function SirajProject() {
             className="space-y-20"
           >
             <motion.div variants={fadeInUp} className="w-full flex flex-col md:flex-row items-baseline gap-4 md:gap-16 border-t border-white/20 pt-8">
-              <span className="text-luxe-gold font-mono text-[10px] tracking-[0.2em] uppercase shrink-0">
+              <span className="text-luxe-gold font-mono text-[11px] tracking-[0.2em] uppercase shrink-0">
                 [ Phase 04 ]
               </span>
               <h2 className="text-4xl md:text-[5rem] font-sans font-light text-white tracking-tighter lowercase leading-none">
@@ -844,14 +819,16 @@ export default function SirajProject() {
                   <motion.div
                     key={`stain-${i}`}
                     variants={fadeInUp}
-                    className="glass-card !bg-white/5 rounded-[2rem] overflow-hidden shadow-2xl aspect-square relative group"
+                    className="glass-card !bg-white/5 rounded-lg overflow-hidden shadow-2xl aspect-square relative group"
                   >
                     <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity z-10" />
                     <img
                       src={(IMAGES as any)[`STAIN_${i}`]}
-                      className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-all duration-700 group-hover:scale-105"
+                      loading="lazy"
+                      decoding="async"
+                      className="w-full h-full object-cover group-hover:opacity-100 transition-all duration-700 group-hover:scale-105"
                       alt={`Stain Sample ${i}`}
-                    />
+                     {...imageDimensionsFor((IMAGES as any)[`STAIN_${i}`])}/>
                   </motion.div>
                 ))}
               </div>
@@ -868,14 +845,16 @@ export default function SirajProject() {
                   <motion.div
                     key={`mockup-${i}`}
                     variants={fadeInUp}
-                    className="glass-card !bg-white/5 rounded-[2rem] overflow-hidden shadow-2xl aspect-[3/4] relative group"
+                    className="glass-card !bg-white/5 rounded-lg overflow-hidden shadow-2xl aspect-[3/4] relative group"
                   >
                     <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity z-10" />
                     <img
                       src={(IMAGES as any)[`MOCKUP_${i}`]}
-                      className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-all duration-700 group-hover:scale-105"
+                      loading="lazy"
+                      decoding="async"
+                      className="w-full h-full object-cover group-hover:opacity-100 transition-all duration-700 group-hover:scale-105"
                       alt={`1:5 Mockup ${i}`}
-                    />
+                     {...imageDimensionsFor((IMAGES as any)[`MOCKUP_${i}`])}/>
                   </motion.div>
                 ))}
               </div>
@@ -890,14 +869,14 @@ export default function SirajProject() {
            initial={{ opacity: 0, y: 30 }}
            whileInView={{ opacity: 1, y: 0 }}
            viewport={{ once: true }}
-           className="bg-[#111111]/80 backdrop-blur-md border border-white/5 p-10 md:p-16 rounded-[3rem] relative overflow-hidden"
+           className="bg-[#111111]/80 backdrop-blur-md border border-white/5 p-10 md:p-16 rounded-lg relative overflow-hidden"
          >
             <div className="absolute top-0 right-0 p-8 opacity-10 pointer-events-none">
                <svg width="100" height="100" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" className="text-luxe-gold">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
                </svg>
             </div>
-            
+
             <h3 className="text-3xl font-serif text-white mb-6">Takeaways</h3>
             <p className="text-white/70 text-lg leading-relaxed font-light">
                I learnt and practiced a lot of Rhino 8 and Fusion 360, I also got to explore physical prototyping by using machines like the lathe machine, sanding machine, etc. Overall a little heavy but wonderful experience.
@@ -905,58 +884,11 @@ export default function SirajProject() {
          </motion.div>
       </section>
 
-      {/* Global Footer / CTA */}
-      <section id="contact" className="mt-0 py-40 bg-[#050505] flex flex-col items-center justify-center text-center px-8 relative overflow-hidden border-t border-luxe-gold/20">
-        <div className="absolute top-0 left-0 w-full h-[1px] bg-linear-to-r from-transparent via-luxe-gold/30 to-transparent" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(212,175,55,0.05)_0%,transparent_70%)] pointer-events-none" />
-        <motion.div
-           initial={{ opacity: 0, y: 20 }}
-           whileInView={{ opacity: 1, y: 0 }}
-           className="space-y-16 z-10 relative pointer-events-auto"
-         >
-           <a href="mailto:designby.pratham@gmail.com" className="text-luxe-gold/50 font-mono tracking-widest text-xs uppercase mb-8 block hover:text-luxe-gold transition-colors relative z-10 pointer-events-auto">
-              designby.pratham@gmail.com
-           </a>
-          <h2 className="text-7xl md:text-[11rem] font-serif font-bold text-white tracking-tighter leading-[0.8] mb-12 drop-shadow-lg">
-            Crafting <br />{" "}
-            <span
-              className="text-transparent italic"
-              style={{ WebkitTextStroke: "2px #D4AF37" }}
-            >
-              Tomorrow.
-            </span>
-          </h2>
-        </motion.div>
 
-        <div className="mt-40 w-full max-w-screen-2xl px-8 flex flex-col md:flex-row justify-center items-center gap-12 text-luxe-gold/50 relative z-10 pointer-events-auto">
-          <span className="text-[10px] uppercase tracking-[0.4em] font-bold font-mono">
-            © {new Date().getFullYear()} Pratham Chopra
-          </span>
-          <div className="flex gap-12">
-            {[
-              { icon: Instagram, label: "IG", href: "https://www.instagram.com/prrathaamm/" },
-              { icon: Globe, label: "BE", href: "https://www.behance.net/prathamchopra1" },
-            ].map((social) => (
-              <a
-                key={social.label}
-                href={social.href}
-                target={social.href !== "#" ? "_blank" : undefined}
-                rel={social.href !== "#" ? "noopener noreferrer" : undefined}
-                className="flex items-center gap-3 hover:text-luxe-gold transition-colors group"
-              >
-                <social.icon className="w-5 h-5 z-10" />
-                <span className="text-[10px] font-bold tracking-widest z-10 font-mono">
-                  {social.label}
-                </span>
-              </a>
-            ))}
-          </div>
-        </div>
-      </section>
 
       {/* Next Project */}
-      <div className="w-full h-screen">
-        <NextProjectReveal 
+      <div className="w-full">
+        <NextProjectReveal
           id="kuromi"
           title="8BITDO X KUROMI"
           category="Product Communication"
@@ -967,34 +899,7 @@ export default function SirajProject() {
       </div>
 
       {/* Image Modal */}
-      <AnimatePresence>
-        {selectedDrawing && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setSelectedDrawing(null)}
-            className="fixed inset-0 z-[1100] flex items-center justify-center p-4 md:p-10 bg-black/90 backdrop-blur-sm cursor-zoom-out"
-          >
-            <button 
-              onClick={() => setSelectedDrawing(null)}
-              className="absolute top-6 right-6 p-4 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
-            >
-              <X className="w-6 h-6" />
-            </button>
-            <motion.img
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              transition={{ type: "spring", damping: 25, stiffness: 300 }}
-              src={selectedDrawing}
-              className="w-auto h-auto max-w-full max-h-full object-contain rounded-2xl bg-white/95"
-              alt="Enlarged view"
-              onClick={(e) => e.stopPropagation()}
-            />
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {selectedDrawing && <Viewer src={selectedDrawing} alt="SIRAJ working drawing" close={() => setSelectedDrawing(null)} />}
     </div>
     </div>
     </PageTransition>

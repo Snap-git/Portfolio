@@ -1,0 +1,970 @@
+{
+  "converted": [
+    {
+      "reference": "/images/g400/sketch_1.png",
+      "output": "/images/g400/sketch_1.webp",
+      "originalBytes": 586066,
+      "optimizedBytes": 69382,
+      "width": 720,
+      "height": 485,
+      "outputWidth": 720,
+      "outputHeight": 485,
+      "quality": 88,
+      "alpha": true
+    },
+    {
+      "reference": "/images/g400/sketch_2.png",
+      "output": "/images/g400/sketch_2.webp",
+      "originalBytes": 773444,
+      "optimizedBytes": 74944,
+      "width": 935,
+      "height": 609,
+      "outputWidth": 935,
+      "outputHeight": 609,
+      "quality": 88,
+      "alpha": true
+    },
+    {
+      "reference": "/images/g400/sketch_3.png",
+      "output": "/images/g400/sketch_3.webp",
+      "originalBytes": 976135,
+      "optimizedBytes": 131228,
+      "width": 897,
+      "height": 600,
+      "outputWidth": 897,
+      "outputHeight": 600,
+      "quality": 88,
+      "alpha": true
+    },
+    {
+      "reference": "/images/g400/sketch_4.png",
+      "output": "/images/g400/sketch_4.webp",
+      "originalBytes": 900616,
+      "optimizedBytes": 117074,
+      "width": 908,
+      "height": 591,
+      "outputWidth": 908,
+      "outputHeight": 591,
+      "quality": 88,
+      "alpha": true
+    },
+    {
+      "reference": "/images/g400/display_to_control_ratio.png",
+      "output": "/images/g400/display_to_control_ratio.webp",
+      "originalBytes": 17429,
+      "optimizedBytes": 5386,
+      "width": 1345,
+      "height": 581,
+      "outputWidth": 1345,
+      "outputHeight": 581,
+      "quality": 84,
+      "alpha": true
+    },
+    {
+      "reference": "/images/g400/display_integration.png",
+      "output": "/images/g400/display_integration.webp",
+      "originalBytes": 29486,
+      "optimizedBytes": 10626,
+      "width": 1797,
+      "height": 814,
+      "outputWidth": 1797,
+      "outputHeight": 814,
+      "quality": 84,
+      "alpha": true,
+      "variants": [
+        {
+          "output": "/images/g400/display_integration-640.webp",
+          "width": 640,
+          "height": 290,
+          "bytes": 2918
+        },
+        {
+          "output": "/images/g400/display_integration-1280.webp",
+          "width": 1280,
+          "height": 580,
+          "bytes": 6564
+        }
+      ]
+    },
+    {
+      "reference": "/images/g400/form_variation.png",
+      "output": "/images/g400/form_variation.webp",
+      "originalBytes": 19995,
+      "optimizedBytes": 7064,
+      "width": 1817,
+      "height": 595,
+      "outputWidth": 1817,
+      "outputHeight": 595,
+      "quality": 84,
+      "alpha": true,
+      "variants": [
+        {
+          "output": "/images/g400/form_variation-640.webp",
+          "width": 640,
+          "height": 210,
+          "bytes": 1846
+        },
+        {
+          "output": "/images/g400/form_variation-1280.webp",
+          "width": 1280,
+          "height": 419,
+          "bytes": 4212
+        }
+      ]
+    },
+    {
+      "reference": "/images/g400/control_variation.png",
+      "output": "/images/g400/control_variation.webp",
+      "originalBytes": 55211,
+      "optimizedBytes": 16706,
+      "width": 1191,
+      "height": 662,
+      "outputWidth": 1191,
+      "outputHeight": 662,
+      "quality": 84,
+      "alpha": true
+    },
+    {
+      "reference": "/images/g400/current.png",
+      "output": "/images/g400/current.webp",
+      "originalBytes": 669985,
+      "optimizedBytes": 72900,
+      "width": 761,
+      "height": 708,
+      "outputWidth": 761,
+      "outputHeight": 708,
+      "quality": 84,
+      "alpha": true
+    },
+    {
+      "reference": "/images/g400/info_arc.png",
+      "output": "/images/g400/info_arc.webp",
+      "originalBytes": 102955,
+      "optimizedBytes": 33372,
+      "width": 1988,
+      "height": 721,
+      "outputWidth": 1988,
+      "outputHeight": 721,
+      "quality": 88,
+      "alpha": true,
+      "variants": [
+        {
+          "output": "/images/g400/info_arc-640.webp",
+          "width": 640,
+          "height": 232,
+          "bytes": 6294
+        },
+        {
+          "output": "/images/g400/info_arc-1280.webp",
+          "width": 1280,
+          "height": 464,
+          "bytes": 15582
+        },
+        {
+          "output": "/images/g400/info_arc-1920.webp",
+          "width": 1920,
+          "height": 696,
+          "bytes": 23544
+        }
+      ]
+    },
+    {
+      "reference": "/images/g400/ui1.png",
+      "output": "/images/g400/ui1.webp",
+      "originalBytes": 15297,
+      "optimizedBytes": 6954,
+      "width": 345,
+      "height": 493,
+      "outputWidth": 345,
+      "outputHeight": 493,
+      "quality": 88,
+      "alpha": true
+    },
+    {
+      "reference": "/images/g400/ui2.png",
+      "output": "/images/g400/ui2.webp",
+      "originalBytes": 16911,
+      "optimizedBytes": 7748,
+      "width": 332,
+      "height": 493,
+      "outputWidth": 332,
+      "outputHeight": 493,
+      "quality": 88,
+      "alpha": true
+    },
+    {
+      "reference": "/images/g400/ui3.png",
+      "output": "/images/g400/ui3.webp",
+      "originalBytes": 15017,
+      "optimizedBytes": 6280,
+      "width": 332,
+      "height": 493,
+      "outputWidth": 332,
+      "outputHeight": 493,
+      "quality": 88,
+      "alpha": true
+    },
+    {
+      "reference": "/images/g400/ui4.png",
+      "output": "/images/g400/ui4.webp",
+      "originalBytes": 15561,
+      "optimizedBytes": 6650,
+      "width": 332,
+      "height": 493,
+      "outputWidth": 332,
+      "outputHeight": 493,
+      "quality": 88,
+      "alpha": true
+    },
+    {
+      "reference": "/images/g400/ui5.png",
+      "output": "/images/g400/ui5.webp",
+      "originalBytes": 16390,
+      "optimizedBytes": 7290,
+      "width": 332,
+      "height": 493,
+      "outputWidth": 332,
+      "outputHeight": 493,
+      "quality": 88,
+      "alpha": true
+    },
+    {
+      "reference": "/images/g400/ui6.png",
+      "output": "/images/g400/ui6.webp",
+      "originalBytes": 15974,
+      "optimizedBytes": 6836,
+      "width": 332,
+      "height": 493,
+      "outputWidth": 332,
+      "outputHeight": 493,
+      "quality": 88,
+      "alpha": true
+    },
+    {
+      "reference": "/images/olfa/deck/pitch deck-01.png",
+      "output": "/images/olfa/deck/pitch deck-01.webp",
+      "originalBytes": 298003,
+      "optimizedBytes": 261974,
+      "width": 5333,
+      "height": 3000,
+      "outputWidth": 5333,
+      "outputHeight": 3000,
+      "quality": 88,
+      "alpha": false,
+      "variants": [
+        {
+          "output": "/images/olfa/deck/pitch deck-01-640.webp",
+          "width": 640,
+          "height": 360,
+          "bytes": 9402
+        },
+        {
+          "output": "/images/olfa/deck/pitch deck-01-1280.webp",
+          "width": 1280,
+          "height": 720,
+          "bytes": 21512
+        },
+        {
+          "output": "/images/olfa/deck/pitch deck-01-1920.webp",
+          "width": 1920,
+          "height": 1080,
+          "bytes": 40052
+        }
+      ]
+    },
+    {
+      "reference": "/images/olfa/deck/pitch deck-02.png",
+      "output": "/images/olfa/deck/pitch deck-02.webp",
+      "originalBytes": 1063944,
+      "optimizedBytes": 694406,
+      "width": 5333,
+      "height": 3000,
+      "outputWidth": 5333,
+      "outputHeight": 3000,
+      "quality": 88,
+      "alpha": false,
+      "variants": [
+        {
+          "output": "/images/olfa/deck/pitch deck-02-640.webp",
+          "width": 640,
+          "height": 360,
+          "bytes": 18270
+        },
+        {
+          "output": "/images/olfa/deck/pitch deck-02-1280.webp",
+          "width": 1280,
+          "height": 720,
+          "bytes": 52088
+        },
+        {
+          "output": "/images/olfa/deck/pitch deck-02-1920.webp",
+          "width": 1920,
+          "height": 1080,
+          "bytes": 106878
+        }
+      ]
+    },
+    {
+      "reference": "/images/olfa/deck/pitch deck-03.png",
+      "output": "/images/olfa/deck/pitch deck-03.webp",
+      "originalBytes": 487469,
+      "optimizedBytes": 393562,
+      "width": 5333,
+      "height": 3000,
+      "outputWidth": 5333,
+      "outputHeight": 3000,
+      "quality": 88,
+      "alpha": false,
+      "variants": [
+        {
+          "output": "/images/olfa/deck/pitch deck-03-640.webp",
+          "width": 640,
+          "height": 360,
+          "bytes": 17092
+        },
+        {
+          "output": "/images/olfa/deck/pitch deck-03-1280.webp",
+          "width": 1280,
+          "height": 720,
+          "bytes": 37628
+        },
+        {
+          "output": "/images/olfa/deck/pitch deck-03-1920.webp",
+          "width": 1920,
+          "height": 1080,
+          "bytes": 65366
+        }
+      ]
+    },
+    {
+      "reference": "/images/olfa/deck/pitch deck-04.png",
+      "output": "/images/olfa/deck/pitch deck-04.webp",
+      "originalBytes": 376761,
+      "optimizedBytes": 312434,
+      "width": 5333,
+      "height": 3000,
+      "outputWidth": 5333,
+      "outputHeight": 3000,
+      "quality": 88,
+      "alpha": false,
+      "variants": [
+        {
+          "output": "/images/olfa/deck/pitch deck-04-640.webp",
+          "width": 640,
+          "height": 360,
+          "bytes": 12920
+        },
+        {
+          "output": "/images/olfa/deck/pitch deck-04-1280.webp",
+          "width": 1280,
+          "height": 720,
+          "bytes": 28830
+        },
+        {
+          "output": "/images/olfa/deck/pitch deck-04-1920.webp",
+          "width": 1920,
+          "height": 1080,
+          "bytes": 50214
+        }
+      ]
+    },
+    {
+      "reference": "/images/olfa/deck/pitch deck-05.png",
+      "output": "/images/olfa/deck/pitch deck-05.webp",
+      "originalBytes": 541015,
+      "optimizedBytes": 417274,
+      "width": 5333,
+      "height": 3000,
+      "outputWidth": 5333,
+      "outputHeight": 3000,
+      "quality": 88,
+      "alpha": false,
+      "variants": [
+        {
+          "output": "/images/olfa/deck/pitch deck-05-640.webp",
+          "width": 640,
+          "height": 360,
+          "bytes": 17172
+        },
+        {
+          "output": "/images/olfa/deck/pitch deck-05-1280.webp",
+          "width": 1280,
+          "height": 720,
+          "bytes": 39428
+        },
+        {
+          "output": "/images/olfa/deck/pitch deck-05-1920.webp",
+          "width": 1920,
+          "height": 1080,
+          "bytes": 70412
+        }
+      ]
+    },
+    {
+      "reference": "/images/olfa/deck/pitch deck-06.png",
+      "output": "/images/olfa/deck/pitch deck-06.webp",
+      "originalBytes": 1116105,
+      "optimizedBytes": 822590,
+      "width": 5333,
+      "height": 3000,
+      "outputWidth": 5333,
+      "outputHeight": 3000,
+      "quality": 88,
+      "alpha": false,
+      "variants": [
+        {
+          "output": "/images/olfa/deck/pitch deck-06-640.webp",
+          "width": 640,
+          "height": 360,
+          "bytes": 29966
+        },
+        {
+          "output": "/images/olfa/deck/pitch deck-06-1280.webp",
+          "width": 1280,
+          "height": 720,
+          "bytes": 79354
+        },
+        {
+          "output": "/images/olfa/deck/pitch deck-06-1920.webp",
+          "width": 1920,
+          "height": 1080,
+          "bytes": 142842
+        }
+      ]
+    },
+    {
+      "reference": "/images/olfa/deck/pitch deck-07.png",
+      "output": "/images/olfa/deck/pitch deck-07.webp",
+      "originalBytes": 601442,
+      "optimizedBytes": 456248,
+      "width": 5333,
+      "height": 3000,
+      "outputWidth": 5333,
+      "outputHeight": 3000,
+      "quality": 88,
+      "alpha": false,
+      "variants": [
+        {
+          "output": "/images/olfa/deck/pitch deck-07-640.webp",
+          "width": 640,
+          "height": 360,
+          "bytes": 19264
+        },
+        {
+          "output": "/images/olfa/deck/pitch deck-07-1280.webp",
+          "width": 1280,
+          "height": 720,
+          "bytes": 43846
+        },
+        {
+          "output": "/images/olfa/deck/pitch deck-07-1920.webp",
+          "width": 1920,
+          "height": 1080,
+          "bytes": 77454
+        }
+      ]
+    },
+    {
+      "reference": "/images/olfa/deck/pitch deck-08.png",
+      "output": "/images/olfa/deck/pitch deck-08.webp",
+      "originalBytes": 890054,
+      "optimizedBytes": 693250,
+      "width": 5333,
+      "height": 3000,
+      "outputWidth": 5333,
+      "outputHeight": 3000,
+      "quality": 88,
+      "alpha": false,
+      "variants": [
+        {
+          "output": "/images/olfa/deck/pitch deck-08-640.webp",
+          "width": 640,
+          "height": 360,
+          "bytes": 21364
+        },
+        {
+          "output": "/images/olfa/deck/pitch deck-08-1280.webp",
+          "width": 1280,
+          "height": 720,
+          "bytes": 57330
+        },
+        {
+          "output": "/images/olfa/deck/pitch deck-08-1920.webp",
+          "width": 1920,
+          "height": 1080,
+          "bytes": 107824
+        }
+      ]
+    },
+    {
+      "reference": "/images/olfa/deck/pitch deck-09.png",
+      "output": "/images/olfa/deck/pitch deck-09.webp",
+      "originalBytes": 644252,
+      "optimizedBytes": 466486,
+      "width": 5333,
+      "height": 3000,
+      "outputWidth": 5333,
+      "outputHeight": 3000,
+      "quality": 88,
+      "alpha": false,
+      "variants": [
+        {
+          "output": "/images/olfa/deck/pitch deck-09-640.webp",
+          "width": 640,
+          "height": 360,
+          "bytes": 19114
+        },
+        {
+          "output": "/images/olfa/deck/pitch deck-09-1280.webp",
+          "width": 1280,
+          "height": 720,
+          "bytes": 41372
+        },
+        {
+          "output": "/images/olfa/deck/pitch deck-09-1920.webp",
+          "width": 1920,
+          "height": 1080,
+          "bytes": 74666
+        }
+      ]
+    },
+    {
+      "reference": "/images/olfa/deck/pitch deck-10.png",
+      "output": "/images/olfa/deck/pitch deck-10.webp",
+      "originalBytes": 399667,
+      "optimizedBytes": 358914,
+      "width": 5333,
+      "height": 3000,
+      "outputWidth": 5333,
+      "outputHeight": 3000,
+      "quality": 88,
+      "alpha": false,
+      "variants": [
+        {
+          "output": "/images/olfa/deck/pitch deck-10-640.webp",
+          "width": 640,
+          "height": 360,
+          "bytes": 13544
+        },
+        {
+          "output": "/images/olfa/deck/pitch deck-10-1280.webp",
+          "width": 1280,
+          "height": 720,
+          "bytes": 33104
+        },
+        {
+          "output": "/images/olfa/deck/pitch deck-10-1920.webp",
+          "width": 1920,
+          "height": 1080,
+          "bytes": 60744
+        }
+      ]
+    },
+    {
+      "reference": "/images/olfa/deck/pitch deck-11.png",
+      "output": "/images/olfa/deck/pitch deck-11.webp",
+      "originalBytes": 692372,
+      "optimizedBytes": 481394,
+      "width": 5333,
+      "height": 3000,
+      "outputWidth": 5333,
+      "outputHeight": 3000,
+      "quality": 88,
+      "alpha": false,
+      "variants": [
+        {
+          "output": "/images/olfa/deck/pitch deck-11-640.webp",
+          "width": 640,
+          "height": 360,
+          "bytes": 19524
+        },
+        {
+          "output": "/images/olfa/deck/pitch deck-11-1280.webp",
+          "width": 1280,
+          "height": 720,
+          "bytes": 44508
+        },
+        {
+          "output": "/images/olfa/deck/pitch deck-11-1920.webp",
+          "width": 1920,
+          "height": 1080,
+          "bytes": 79320
+        }
+      ]
+    },
+    {
+      "reference": "/images/siraj/moodboard_new.png",
+      "output": "/images/siraj/moodboard_new.webp",
+      "originalBytes": 1934323,
+      "optimizedBytes": 208844,
+      "width": 1415,
+      "height": 1111,
+      "outputWidth": 1415,
+      "outputHeight": 1111,
+      "quality": 88,
+      "alpha": false
+    },
+    {
+      "reference": "/images/siraj/Sketches.png",
+      "output": "/images/siraj/Sketches.webp",
+      "originalBytes": 2369317,
+      "optimizedBytes": 186370,
+      "width": 1536,
+      "height": 1024,
+      "outputWidth": 1536,
+      "outputHeight": 1024,
+      "quality": 88,
+      "alpha": true
+    },
+    {
+      "reference": "/images/siraj/draft_1.png",
+      "output": "/images/siraj/draft_1.webp",
+      "originalBytes": 164130,
+      "optimizedBytes": 20936,
+      "width": 677,
+      "height": 628,
+      "outputWidth": 677,
+      "outputHeight": 628,
+      "quality": 84,
+      "alpha": true
+    },
+    {
+      "reference": "/images/siraj/draft_2.png",
+      "output": "/images/siraj/draft_2.webp",
+      "originalBytes": 84405,
+      "optimizedBytes": 14184,
+      "width": 532,
+      "height": 537,
+      "outputWidth": 532,
+      "outputHeight": 537,
+      "quality": 84,
+      "alpha": true
+    },
+    {
+      "reference": "/images/siraj/draft_3.png",
+      "output": "/images/siraj/draft_3.webp",
+      "originalBytes": 323258,
+      "optimizedBytes": 31030,
+      "width": 825,
+      "height": 735,
+      "outputWidth": 825,
+      "outputHeight": 735,
+      "quality": 84,
+      "alpha": true
+    },
+    {
+      "reference": "/images/siraj/draw_1.png",
+      "output": "/images/siraj/draw_1.webp",
+      "originalBytes": 164399,
+      "optimizedBytes": 66076,
+      "width": 1931,
+      "height": 1390,
+      "outputWidth": 1931,
+      "outputHeight": 1390,
+      "quality": 84,
+      "alpha": true,
+      "variants": [
+        {
+          "output": "/images/siraj/draw_1-640.webp",
+          "width": 640,
+          "height": 461,
+          "bytes": 12950
+        },
+        {
+          "output": "/images/siraj/draw_1-1280.webp",
+          "width": 1280,
+          "height": 921,
+          "bytes": 33862
+        },
+        {
+          "output": "/images/siraj/draw_1-1920.webp",
+          "width": 1920,
+          "height": 1382,
+          "bytes": 56034
+        }
+      ]
+    },
+    {
+      "reference": "/images/siraj/draw_2.png",
+      "output": "/images/siraj/draw_2.webp",
+      "originalBytes": 93483,
+      "optimizedBytes": 41238,
+      "width": 1932,
+      "height": 1396,
+      "outputWidth": 1932,
+      "outputHeight": 1396,
+      "quality": 84,
+      "alpha": true,
+      "variants": [
+        {
+          "output": "/images/siraj/draw_2-640.webp",
+          "width": 640,
+          "height": 462,
+          "bytes": 8458
+        },
+        {
+          "output": "/images/siraj/draw_2-1280.webp",
+          "width": 1280,
+          "height": 925,
+          "bytes": 21206
+        },
+        {
+          "output": "/images/siraj/draw_2-1920.webp",
+          "width": 1920,
+          "height": 1387,
+          "bytes": 35276
+        }
+      ]
+    },
+    {
+      "reference": "/images/siraj/draw_3.png",
+      "output": "/images/siraj/draw_3.webp",
+      "originalBytes": 253197,
+      "optimizedBytes": 106004,
+      "width": 1972,
+      "height": 1390,
+      "outputWidth": 1972,
+      "outputHeight": 1390,
+      "quality": 84,
+      "alpha": true,
+      "variants": [
+        {
+          "output": "/images/siraj/draw_3-640.webp",
+          "width": 640,
+          "height": 451,
+          "bytes": 19954
+        },
+        {
+          "output": "/images/siraj/draw_3-1280.webp",
+          "width": 1280,
+          "height": 902,
+          "bytes": 53528
+        },
+        {
+          "output": "/images/siraj/draw_3-1920.webp",
+          "width": 1920,
+          "height": 1353,
+          "bytes": 88466
+        }
+      ]
+    },
+    {
+      "reference": "/images/siraj/SS_1.jpeg",
+      "output": "/images/siraj/SS_1.webp",
+      "originalBytes": 1652977,
+      "optimizedBytes": 1617950,
+      "width": 4032,
+      "height": 3024,
+      "outputWidth": 4032,
+      "outputHeight": 3024,
+      "quality": 84,
+      "alpha": false,
+      "variants": [
+        {
+          "output": "/images/siraj/SS_1-640.webp",
+          "width": 640,
+          "height": 480,
+          "bytes": 43218
+        },
+        {
+          "output": "/images/siraj/SS_1-1280.webp",
+          "width": 1280,
+          "height": 960,
+          "bytes": 204112
+        },
+        {
+          "output": "/images/siraj/SS_1-1920.webp",
+          "width": 1920,
+          "height": 1440,
+          "bytes": 418870
+        }
+      ]
+    },
+    {
+      "reference": "/images/siraj/SS_2.jpeg",
+      "output": "/images/siraj/SS_2.webp",
+      "originalBytes": 1328181,
+      "optimizedBytes": 1171518,
+      "width": 4032,
+      "height": 3024,
+      "outputWidth": 4032,
+      "outputHeight": 3024,
+      "quality": 84,
+      "alpha": false,
+      "variants": [
+        {
+          "output": "/images/siraj/SS_2-640.webp",
+          "width": 640,
+          "height": 480,
+          "bytes": 58676
+        },
+        {
+          "output": "/images/siraj/SS_2-1280.webp",
+          "width": 1280,
+          "height": 960,
+          "bytes": 166070
+        },
+        {
+          "output": "/images/siraj/SS_2-1920.webp",
+          "width": 1920,
+          "height": 1440,
+          "bytes": 297898
+        }
+      ]
+    },
+    {
+      "reference": "/images/siraj/SS_3.jpeg",
+      "output": "/images/siraj/SS_3.webp",
+      "originalBytes": 950618,
+      "optimizedBytes": 716820,
+      "width": 3024,
+      "height": 4032,
+      "outputWidth": 3024,
+      "outputHeight": 4032,
+      "quality": 84,
+      "alpha": false,
+      "variants": [
+        {
+          "output": "/images/siraj/SS_3-640.webp",
+          "width": 640,
+          "height": 853,
+          "bytes": 53840
+        },
+        {
+          "output": "/images/siraj/SS_3-1280.webp",
+          "width": 1280,
+          "height": 1707,
+          "bytes": 137448
+        },
+        {
+          "output": "/images/siraj/SS_3-1920.webp",
+          "width": 1920,
+          "height": 2560,
+          "bytes": 253158
+        }
+      ]
+    },
+    {
+      "reference": "/images/siraj/SS_4.jpeg",
+      "output": "/images/siraj/SS_4.webp",
+      "originalBytes": 1491701,
+      "optimizedBytes": 1321440,
+      "width": 3024,
+      "height": 4032,
+      "outputWidth": 3024,
+      "outputHeight": 4032,
+      "quality": 84,
+      "alpha": false,
+      "variants": [
+        {
+          "output": "/images/siraj/SS_4-640.webp",
+          "width": 640,
+          "height": 853,
+          "bytes": 95268
+        },
+        {
+          "output": "/images/siraj/SS_4-1280.webp",
+          "width": 1280,
+          "height": 1707,
+          "bytes": 285396
+        },
+        {
+          "output": "/images/siraj/SS_4-1920.webp",
+          "width": 1920,
+          "height": 2560,
+          "bytes": 518772
+        }
+      ]
+    },
+    {
+      "reference": "/images/siraj/mock_1.jpeg",
+      "output": "/images/siraj/mock_1.webp",
+      "originalBytes": 85992,
+      "optimizedBytes": 59794,
+      "width": 960,
+      "height": 1280,
+      "outputWidth": 960,
+      "outputHeight": 1280,
+      "quality": 84,
+      "alpha": false
+    },
+    {
+      "reference": "/images/siraj/mock_2.jpeg",
+      "output": "/images/siraj/mock_2.webp",
+      "originalBytes": 1159996,
+      "optimizedBytes": 936234,
+      "width": 3024,
+      "height": 4032,
+      "outputWidth": 3024,
+      "outputHeight": 4032,
+      "quality": 84,
+      "alpha": false,
+      "variants": [
+        {
+          "output": "/images/siraj/mock_2-640.webp",
+          "width": 640,
+          "height": 853,
+          "bytes": 80886
+        },
+        {
+          "output": "/images/siraj/mock_2-1280.webp",
+          "width": 1280,
+          "height": 1707,
+          "bytes": 240382
+        },
+        {
+          "output": "/images/siraj/mock_2-1920.webp",
+          "width": 1920,
+          "height": 2560,
+          "bytes": 425622
+        }
+      ]
+    },
+    {
+      "reference": "/images/siraj/mock_3.jpeg",
+      "output": "/images/siraj/mock_3.webp",
+      "originalBytes": 200219,
+      "optimizedBytes": 198342,
+      "width": 960,
+      "height": 1280,
+      "outputWidth": 960,
+      "outputHeight": 1280,
+      "quality": 84,
+      "alpha": false
+    },
+    {
+      "reference": "/images/siraj/mock_4.jpeg",
+      "output": "/images/siraj/mock_4.webp",
+      "originalBytes": 545708,
+      "optimizedBytes": 395138,
+      "width": 3520,
+      "height": 1980,
+      "outputWidth": 3520,
+      "outputHeight": 1980,
+      "quality": 84,
+      "alpha": false,
+      "variants": [
+        {
+          "output": "/images/siraj/mock_4-640.webp",
+          "width": 640,
+          "height": 360,
+          "bytes": 31148
+        },
+        {
+          "output": "/images/siraj/mock_4-1280.webp",
+          "width": 1280,
+          "height": 720,
+          "bytes": 80214
+        },
+        {
+          "output": "/images/siraj/mock_4-1920.webp",
+          "width": 1920,
+          "height": 1080,
+          "bytes": 137966
+        }
+      ]
+    }
+  ],
+  "originalBytes": 24139460,
+  "optimizedBytes": 13030890
+}
