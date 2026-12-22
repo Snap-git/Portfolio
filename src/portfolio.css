@@ -153,8 +153,9 @@ html:has(dialog[open]) { overflow: hidden }
   .discoproject #hero { min-height: 0; padding: 0 0 3rem }
   .discoproject #hero h1 { max-width: 100%; font-size: clamp(3.25rem,18vw,6rem); white-space: normal }
   .discoproject #hero > div:last-child { bottom: 0; right: 0 }
-  .guitar .grid > * { min-width: 0 }
-  .guitar .grid :is(video,img) { max-width: 100% }
+  .guitar .grid { grid-template-columns: minmax(0, 1fr) }
+  .guitar .grid > * { min-width: 0; max-width: 100% }
+  .guitar .grid :is(video,img) { display: block; width: 100%; max-width: 100% }
   .olfaproject #overview .md\:col-span-12 { display: block }
   .olfaproject #overview p { margin-top: 1.8rem }
   .olfaproject #overview h1 { font-size: 21vw }
@@ -165,6 +166,9 @@ html:has(dialog[open]) { overflow: hidden }
   .kuromiproject #our-photos > div { height: auto; aspect-ratio: 4/3 }
   .case-main .gap-16 { gap: 2rem }
   .case-main .mt-16 { margin-top: 2rem }
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .discoproject #hero h1 { font-size: clamp(5.5rem, 8.8vw, 7rem) }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important }
