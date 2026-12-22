@@ -20,7 +20,6 @@ for (const project of portfolioPages) {
     const heading = page.locator('h1').first();
     await expect(heading).toBeAttached();
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
-    await page.waitForTimeout(900);
     await expect(heading).toBeVisible({ timeout: 15_000 });
 
     for (const width of [320, 390, 430, 768, 1024, 1440]) {
@@ -45,7 +44,7 @@ for (const project of portfolioPages) {
 }
 
 test('unknown routes provide a keyboard-accessible route back to the portfolio', async ({ page }) => {
-  await page.goto('/this-page-does-not-exist');
+  await page.goto('/this-page-does-not-exist', { waitUntil: 'domcontentloaded' });
   await expect(page.getByRole('heading', { name: '404' })).toBeVisible();
   const homeLink = page.getByRole('link', { name: 'Return to the portfolio' });
   await homeLink.focus();
@@ -76,12 +75,11 @@ test('SIRAJ ideation notes are available to keyboard users without changing the 
   );
   await page.goto('/project/siraj', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('#hero h1')).toBeVisible({ timeout: 15_000 });
-  await page.waitForTimeout(500);
   await page.screenshot({ path: 'test-results/siraj-hero-review-390.png', animations: 'disabled' });
   await page.evaluate(() => document.getElementById('ideation')?.scrollIntoView({ block: 'center', behavior: 'instant' }));
-  await page.waitForTimeout(600);
   const firstNote = page.locator('button[aria-label="Show design note: Too thin maybe?"]');
   await expect(firstNote).toHaveCount(1);
+  await expect(firstNote).toBeVisible();
   await firstNote.focus();
   await expect(firstNote).toBeFocused();
   await expect(firstNote).toHaveAttribute('aria-pressed', 'true');

@@ -60,7 +60,7 @@ export default function OlfaProject() {
         />
 
         {/* Modern Nav */}
-        <ProjectNav title="Olfa Labs" tone="cream" sections={{"overview":"Overview","pitch-deck":"Pitch Deck","contact":"Contact"}} />
+        <ProjectNav title="Olfa Labs" tone="cream" sections={{"overview":"Overview","pitch-deck":"Pitch Deck"}} />
 
         <main className="case-main olfaproject px-6 md:px-16 container mx-auto max-w-[1600px] pt-40 pb-40 relative">
 
@@ -136,52 +136,7 @@ export default function OlfaProject() {
 
         </main>
 
-        {/* Global Footer / CTA */}
-        <section id="contact" className="mt-0 py-40 bg-[#FFF2E1] flex flex-col items-center justify-center text-center px-8 relative border-t border-black/5">
-          <motion.div
-             initial={{ opacity: 0, y: 20 }}
-             whileInView={{ opacity: 1, y: 0 }}
-             className="space-y-16 z-10"
-           >
-             <a href="mailto:designby.pratham@gmail.com" className="text-black/70 font-mono tracking-widest text-xs uppercase mb-8 block hover:text-black transition-colors">
-                designby.pratham@gmail.com
-             </a>
-            <h2 className="text-7xl md:text-[11rem] font-serif font-bold text-[#1A1A1A] tracking-tighter leading-[0.8] mb-12">
-              Crafting <br />{" "}
-              <span
-                className="text-transparent"
-                style={{ WebkitTextStroke: "2px #1A1A1A" }}
-              >
-                Tomorrow.
-              </span>
-            </h2>
-          </motion.div>
 
-          <div className="mt-40 w-full max-w-screen-2xl px-8 flex flex-col md:flex-row justify-center items-center gap-12 text-black/60 z-10 relative pointer-events-auto">
-            <span className="text-[11px] uppercase tracking-[0.4em] font-bold font-mono">
-              © {new Date().getFullYear()} Pratham Chopra
-            </span>
-            <div className="flex gap-12">
-              {[
-                { icon: Instagram, label: "IG", href: "https://www.instagram.com/prrathaamm/" },
-                { icon: Globe, label: "BE", href: "https://www.behance.net/prathamchopra1" },
-              ].map((social) => (
-                <a
-                  key={social.label}
-                  href={social.href}
-                  target={social.href !== "#" ? "_blank" : undefined}
-                  rel={social.href !== "#" ? "noopener noreferrer" : undefined}
-                  className="flex items-center gap-3 hover:text-black transition-colors group"
-                >
-                  <social.icon className="w-5 h-5 z-10" />
-                  <span className="text-[11px] font-bold tracking-widest z-10 font-mono">
-                    {social.label}
-                  </span>
-                </a>
-              ))}
-            </div>
-          </div>
-        </section>
 
         <section className="py-0 relative z-10 border-t border-black/10 bg-[#0A0A0A]">
            <NextProjectReveal

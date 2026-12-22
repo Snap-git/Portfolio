@@ -39,7 +39,7 @@ test('SENZA chapters and media fit the viewport', async ({page}, info) => {
     if (width === 1440 || width === 390) {
       await page.screenshot({path: info.outputPath(width + '-hero.png'), scale:'css', animations:'disabled'});
       for (let i = 0; i < 9; i++) {
-        await chapters.nth(i).screenshot({ path: info.outputPath(width + '-' + (i+1) + '.png'), scale:'css' });
+        await chapters.nth(i).screenshot({ path: info.outputPath(width + '-' + (i+1) + '.png'), scale:'css', animations:'disabled' });
       }
       await page.evaluate(() => window.scrollTo({ top:0, behavior:'instant' }));
     }
@@ -67,7 +67,7 @@ test('SENZA chapters and media fit the viewport', async ({page}, info) => {
 test('flagship, keyboard gallery, portfolio and next project', async ({page}) => {
   test.setTimeout(60000);
   await page.emulateMedia({reducedMotion:'reduce'});
-  await page.goto('/');
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
   const row = page.locator('#projects a').first();
   await row.hover();
   await expect(row).toHaveAttribute('href','/project/senza');

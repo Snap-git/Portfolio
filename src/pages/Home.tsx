@@ -77,7 +77,8 @@ export default function Home() {
   const [hoveredProject, setHoveredProject] = useState<number | null>(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
-  const canPreviewProject = useRef(true);
+  const previewPointerArmed = useRef(true);
+  const lastPointerPosition = useRef<{ x: number; y: number } | null>(null);
   const prefersReducedMotion = useReducedMotion();
 
   // Motion values keep pointer-driven parallax off React's render cycle.
@@ -99,18 +100,32 @@ export default function Home() {
   useEffect(() => {
     // A stationary pointer can pass over project rows during scrolling and
     // leave the avatar stuck in its small hover-preview position. Require a
-    // fresh pointer movement before enabling that preview again.
+    // fresh hover event after scrolling by clearing the previous preview.
     const handleScroll = () => {
-      canPreviewProject.current = false;
+      previewPointerArmed.current = false;
       setHoveredProject(null);
       window.dispatchEvent(new CustomEvent('project-hover', { detail: { isHovering: false } }));
     };
-    const handlePointerMove = () => { canPreviewProject.current = true; };
+    const handleMouseMove = (event: MouseEvent) => {
+      if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+      const moved = lastPointerPosition.current !== null
+        && (event.clientX !== lastPointerPosition.current.x || event.clientY !== lastPointerPosition.current.y);
+      lastPointerPosition.current = { x: event.clientX, y: event.clientY };
+      if (!previewPointerArmed.current) {
+        if (!moved) return;
+        previewPointerArmed.current = true;
+      }
+      const target = event.target instanceof Element
+        ? event.target.closest<HTMLElement>('[data-project-preview-index]')
+        : null;
+      const index = target?.dataset.projectPreviewIndex;
+      setHoveredProject(index === undefined ? null : Number(index));
+    };
     window.addEventListener('scroll', handleScroll, { passive: true });
-    window.addEventListener('pointermove', handlePointerMove, { passive: true });
+    window.addEventListener('mousemove', handleMouseMove, { passive: true });
     return () => {
       window.removeEventListener('scroll', handleScroll);
-      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('mousemove', handleMouseMove);
     };
   }, []);
 
@@ -156,7 +171,7 @@ export default function Home() {
       <div className="home bg-[#030303] min-h-screen text-[#EAEAEA] font-sans selection:bg-white selection:text-black relative">
       <CustomCursor color="white" />
       <Suspense fallback={null}>
-        <Avatar3D preview={hoveredProject !== null} />
+        <Avatar3D />
       </Suspense>
 
       {/* Cursor-following project preview, matching the original portfolio interaction. */}
@@ -322,7 +337,6 @@ export default function Home() {
               );
               const hoverHandlers = {
                 onMouseEnter: () => {
-                  if (canPreviewProject.current && matchMedia('(hover: hover) and (pointer: fine)').matches) setHoveredProject(i);
                   window.dispatchEvent(new CustomEvent('project-hover', { detail: { isHovering: true } }));
                 },
                 onMouseLeave: () => {
@@ -332,11 +346,11 @@ export default function Home() {
               };
 
               return proj.link ? (
-                <Link key={proj.id} aria-label={proj.title + " · " + proj.category} to={proj.link} {...hoverHandlers} className="block rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
+                <Link key={proj.id} data-project-preview-index={i} aria-label={proj.title + " · " + proj.category} to={proj.link} {...hoverHandlers} className="block rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
                   {row}
                 </Link>
               ) : (
-                <div key={proj.id} {...hoverHandlers} role="group" aria-label={`${proj.title}, ${proj.category}`}>
+                <div key={proj.id} data-project-preview-index={i} {...hoverHandlers} role="group" aria-label={`${proj.title}, ${proj.category}`}>
                   {row}
                 </div>
               );

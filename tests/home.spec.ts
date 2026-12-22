@@ -2,8 +2,9 @@ import { test, expect } from '@playwright/test';
 
 test('homepage navigation and hero render on desktop', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/');
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
 
+  await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'smooth');
   await expect(page).toHaveTitle(/Pratham Chopra/);
   await expect(page.getByRole('heading', { name: 'PRATHAM', exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'CHOPRA', exact: true })).toBeVisible();
@@ -32,9 +33,8 @@ test('Work section lists SENZA first with existing projects in the requested ord
 
   for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto('/');
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
     await expect(page.getByRole('heading', { name: 'PRATHAM', exact: true })).toBeVisible();
-    await page.waitForTimeout(900);
 
     const projects = await page.locator('#projects h3').evaluateAll((headings) =>
       headings.map((heading) => ({
@@ -64,12 +64,15 @@ test('Work section lists SENZA first with existing projects in the requested ord
 test('project rows show their own cursor-following blurred preview without blocking navigation', async ({ page }) => {
   test.skip(test.info().project.name.includes('mobile'), 'The cursor-follow preview is intentionally desktop-only.');
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/');
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.addStyleTag({ content: 'html { scroll-behavior: auto !important; }' });
+  await page.mouse.move(1, 1);
   const projects = page.locator('#projects');
-  await projects.scrollIntoViewIfNeeded();
 
   const preview = page.getByTestId('project-hover-preview');
   await expect(preview).toHaveCSS('pointer-events', 'none');
+  const avatarStage = page.locator('.avatar-stage');
+  await expect(avatarStage).toHaveCount(1);
 
   const previews = [
     { title: /G-400/, id: 'disco', src: '/images/g400/renders/render_1.webp' },
@@ -79,7 +82,12 @@ test('project rows show their own cursor-following blurred preview without block
   ];
 
   for (const project of previews) {
-    await projects.getByRole('link', { name: project.title }).hover();
+    const projectLink = projects.getByRole('link', { name: project.title });
+    await page.mouse.move(1, 1);
+    await projectLink.evaluate((element) => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+    await projectLink.hover();
+    await expect(avatarStage).not.toHaveAttribute('data-preview', 'true');
     const image = page.locator(`[data-testid="project-hover-preview-image"][data-project-preview="${project.id}"]`);
     await expect(image).toHaveAttribute('src', project.src);
     await expect(image).toBeVisible();
@@ -91,6 +99,10 @@ test('project rows show their own cursor-following blurred preview without block
     if (project.src.startsWith('/')) {
       await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBeGreaterThan(0);
     }
+    if (project.id === 'disco') {
+      await page.mouse.wheel(0, 120);
+      await expect(image).toHaveCount(0);
+    }
   }
 
   await projects.getByRole('link', { name: /G-400/ }).click();
@@ -99,7 +111,7 @@ test('project rows show their own cursor-following blurred preview without block
 
 test('mobile menu supports keyboard use, Escape, and in-page navigation', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/');
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
 
   const trigger = page.getByRole('button', { name: 'Open navigation menu' });
   await expect(trigger).toBeVisible();
@@ -108,9 +120,8 @@ test('mobile menu supports keyboard use, Escape, and in-page navigation', async 
 
   const aboutLink = page.getByRole('link', { name: /About/ });
   await expect(aboutLink).toBeVisible();
-  await page.waitForTimeout(300);
-  await page.screenshot({ path: `test-results/mobile-menu-${test.info().project.name}.png`, fullPage: false });
   await expect(aboutLink).toBeFocused();
+  await page.screenshot({ path: `test-results/mobile-menu-${test.info().project.name}.png`, fullPage: false, animations: 'disabled' });
   await expect(page.getByRole('button', { name: 'Close navigation menu' })).toHaveAttribute('aria-expanded', 'true');
 
   const closeButton = page.getByRole('button', { name: 'Close navigation menu' });
@@ -130,7 +141,7 @@ test('mobile menu supports keyboard use, Escape, and in-page navigation', async 
 });
 
 test('homepage has no horizontal overflow at the requested widths', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
 
   for (const [width, height] of [[320, 740], [390, 844], [430, 844], [768, 1024], [1024, 768], [1440, 900]]) {
     await page.setViewportSize({ width, height });
@@ -159,8 +170,9 @@ test('homepage has no horizontal overflow at the requested widths', async ({ pag
 test('mobile menu remains usable with reduced motion enabled', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/');
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
 
+  await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'auto');
   await page.getByRole('button', { name: 'Open navigation menu' }).click();
   await expect(page.getByRole('link', { name: /Contact/ })).toBeVisible();
   await page.getByRole('button', { name: 'Close navigation menu' }).click();

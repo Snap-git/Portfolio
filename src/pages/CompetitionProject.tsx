@@ -67,7 +67,7 @@ export default function CompetitionProject() {
 
       {/* Nav */}
       <ProjectNav title="Competition Archive" sections={{
-        "brief": "Brief", "concept": "Concept", "drawings": "Drawings", "renders": "Renders", "environments": "Environments", "contact": "Contact"
+        "brief": "Brief", "concept": "Concept", "drawings": "Drawings", "renders": "Renders", "environments": "Environments"
       }} />
 
       <main className="case-main competitionproject px-6 md:px-16 container mx-auto max-w-[1600px] pt-40 pb-40 relative">
@@ -256,36 +256,7 @@ export default function CompetitionProject() {
 
       </main>
 
-      {/* Global Footer / CTA */}
-      <section id="contact" className="mt-0 py-20 bg-[#0A0A0A] flex flex-col items-center justify-center text-center px-8 relative border-t border-[#FF9500]/20">
-        <a href="mailto:designby.pratham@gmail.com" className="text-white/70 font-mono tracking-widest text-xs uppercase mb-12 block hover:text-[#FF9500] transition-colors z-10">
-           designby.pratham@gmail.com
-        </a>
-        <div className="w-full max-w-screen-2xl px-8 flex flex-col md:flex-row justify-center items-center gap-12 text-[#EAEAEA]/75 z-10 relative pointer-events-auto">
-          <span className="text-[11px] uppercase tracking-[0.4em] font-bold font-mono">
-            © {new Date().getFullYear()} Pratham Chopra
-          </span>
-          <div className="flex gap-12">
-            {[
-              { icon: Instagram, label: "IG", href: "https://www.instagram.com/prrathaamm/" },
-              { icon: Globe, label: "BE", href: "https://www.behance.net/prathamchopra1" },
-            ].map((social) => (
-              <a
-                key={social.label}
-                href={social.href}
-                target={social.href !== "#" ? "_blank" : undefined}
-                rel={social.href !== "#" ? "noopener noreferrer" : undefined}
-                className="flex items-center gap-3 hover:text-[#FF9500] transition-colors group"
-              >
-                <social.icon className="w-5 h-5 z-10" />
-                <span className="text-[11px] font-bold tracking-widest z-10 font-mono">
-                  {social.label}
-                </span>
-              </a>
-            ))}
-          </div>
-        </div>
-      </section>
+
 
       {/* Next Project */}
       <NextProjectReveal id="olfa" title="OLFA LABS" link="/project/olfa" category="Design For Business" image="/images/olfa/deck/pitch deck-01.webp" color="#FFF2E1" />

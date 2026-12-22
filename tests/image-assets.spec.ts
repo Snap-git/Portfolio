@@ -7,7 +7,7 @@ const conversionReport = JSON.parse(readFileSync(join(process.cwd(), 'asset-opti
 };
 
 test('every converted local WebP returns and decodes at its original dimensions', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
 
   const images = conversionReport.converted.flatMap(({ output, width, height, variants = [] }) => [
     { output, width, height },

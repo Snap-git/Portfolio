@@ -137,7 +137,7 @@ export default function SirajProject() {
 
       {/* Navigation */}
       <ProjectNav title="SIRAJ" sections={{
-        "concept": "Concept", "ideation": "Ideation", "cad": "CAD", "drawings": "Drawings", "the-making": "The making", "contact": "Contact"
+        "concept": "Concept", "ideation": "Ideation", "cad": "CAD", "drawings": "Drawings", "the-making": "The making"
       }} />
 
       <main className="case-main sirajproject relative mx-auto max-w-[1600px] px-8 md:px-16 pt-32 space-y-40 pb-40">
@@ -884,54 +884,7 @@ export default function SirajProject() {
          </motion.div>
       </section>
 
-      {/* Global Footer / CTA */}
-      <section id="contact" className="mt-0 py-40 bg-[#050505] flex flex-col items-center justify-center text-center px-8 relative overflow-hidden border-t border-luxe-gold/20">
-        <div className="absolute top-0 left-0 w-full h-[1px] bg-linear-to-r from-transparent via-luxe-gold/30 to-transparent" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(212,175,55,0.05)_0%,transparent_70%)] pointer-events-none" />
-        <motion.div
-           initial={{ opacity: 0, y: 20 }}
-           whileInView={{ opacity: 1, y: 0 }}
-           className="space-y-16 z-10 relative pointer-events-auto"
-         >
-           <a href="mailto:designby.pratham@gmail.com" className="text-luxe-gold/90 font-mono tracking-widest text-xs uppercase mb-8 block hover:text-luxe-gold transition-colors relative z-10 pointer-events-auto">
-              designby.pratham@gmail.com
-           </a>
-          <h2 className="text-7xl md:text-[11rem] font-serif font-bold text-white tracking-tighter leading-[0.8] mb-12 drop-shadow-lg">
-            Crafting <br />{" "}
-            <span
-              className="text-transparent italic"
-              style={{ WebkitTextStroke: "2px #D4AF37" }}
-            >
-              Tomorrow.
-            </span>
-          </h2>
-        </motion.div>
 
-        <div className="mt-40 w-full max-w-screen-2xl px-8 flex flex-col md:flex-row justify-center items-center gap-12 text-luxe-gold/90 relative z-10 pointer-events-auto">
-          <span className="text-[11px] uppercase tracking-[0.4em] font-bold font-mono">
-            © {new Date().getFullYear()} Pratham Chopra
-          </span>
-          <div className="flex gap-12">
-            {[
-              { icon: Instagram, label: "IG", href: "https://www.instagram.com/prrathaamm/" },
-              { icon: Globe, label: "BE", href: "https://www.behance.net/prathamchopra1" },
-            ].map((social) => (
-              <a
-                key={social.label}
-                href={social.href}
-                target={social.href !== "#" ? "_blank" : undefined}
-                rel={social.href !== "#" ? "noopener noreferrer" : undefined}
-                className="flex items-center gap-3 hover:text-luxe-gold transition-colors group"
-              >
-                <social.icon className="w-5 h-5 z-10" />
-                <span className="text-[11px] font-bold tracking-widest z-10 font-mono">
-                  {social.label}
-                </span>
-              </a>
-            ))}
-          </div>
-        </div>
-      </section>
 
       {/* Next Project */}
       <div className="w-full">

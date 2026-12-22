@@ -244,7 +244,7 @@ export default function KuromiProject() {
 
       {/* Nav */}
       <ProjectNav title="Kuromi" sections={{
-        "context": "Context", "inspiration": "Inspiration", "gallery": "Gallery", "mockups": "Mockups", "contact": "Contact"
+        "context": "Context", "inspiration": "Inspiration", "gallery": "Gallery", "mockups": "Mockups"
       }} />
 
       <main className="case-main kuromiproject px-6 md:px-16 container mx-auto max-w-[1600px] pt-40 pb-40">
@@ -551,55 +551,7 @@ export default function KuromiProject() {
          </motion.div>
       </section>
 
-      {/* Global Footer / CTA */}
-      <section id="contact" className="mt-0 py-40 bg-[#05000a] flex flex-col items-center justify-center text-center px-8 relative overflow-hidden">
-        <div className="absolute top-0 left-0 w-full h-[1px] bg-linear-to-r from-transparent via-[#9d4edd]/30 to-transparent" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(157,78,221,0.05)_0%,transparent_70%)] pointer-events-none" />
 
-        <motion.div
-           initial={{ opacity: 0, y: 20 }}
-           whileInView={{ opacity: 1, y: 0 }}
-           className="space-y-16 z-10"
-         >
-           <a href="mailto:designby.pratham@gmail.com" className="text-white/70 font-mono tracking-widest text-xs uppercase mb-8 block hover:text-[#9d4edd] transition-colors">
-              designby.pratham@gmail.com
-           </a>
-           <h2 className="text-7xl md:text-[11rem] font-serif font-bold text-white tracking-tighter leading-[0.8] mb-12">
-            Crafting <br />{" "}
-            <span
-              className="text-transparent"
-              style={{ WebkitTextStroke: "2px #c77dff" }}
-            >
-              Tomorrow.
-            </span>
-          </h2>
-        </motion.div>
-
-        <div className="mt-40 w-full max-w-screen-2xl px-8 flex flex-col md:flex-row justify-center items-center gap-12 text-white/65 z-10 relative pointer-events-auto">
-          <span className="text-[11px] uppercase tracking-[0.4em] font-bold">
-            © {new Date().getFullYear()} Pratham Chopra
-          </span>
-          <div className="flex gap-12">
-            {[
-              { icon: Instagram, label: "IG", href: "https://www.instagram.com/prrathaamm/" },
-              { icon: Globe, label: "BE", href: "https://www.behance.net/prathamchopra1" },
-            ].map((social) => (
-              <a
-                key={social.label}
-                href={social.href}
-                target={social.href !== "#" ? "_blank" : undefined}
-                rel={social.href !== "#" ? "noopener noreferrer" : undefined}
-                className="flex items-center gap-3 hover:text-white hover:text-[#9d4edd] transition-colors group"
-              >
-                <social.icon className="w-5 h-5 z-10" />
-                <span className="text-[11px] font-bold tracking-widest z-10">
-                  {social.label}
-                </span>
-              </a>
-            ))}
-          </div>
-        </div>
-      </section>
 
       {/* Next Project */}
       <div className="w-full">

@@ -86,14 +86,6 @@
   .tools span { margin-block: .5rem }
 }
 
-@media (hover:hover) and (min-width: 1024px) and (prefers-reduced-motion:no-preference) {
-  .avatar-stage[data-preview=true] {
-    z-index: 30;
-    transform-origin: 77% bottom;
-    transform: translateX(18%) scale(.16);
-  }
-  .avatar-stage[data-preview=true] canvas + div { display: none }
-}
 @media (max-width: 767px) and (max-height: 730px) {
   .home .identity { padding-top: 5.6rem }
   .identity-copy { margin-top: 1rem }

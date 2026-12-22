@@ -287,10 +287,9 @@ function RiggedGroup({ modelUrl }: { modelUrl: string }) {
 
 interface Avatar3DProps {
   modelUrl?: string;
-  preview?: boolean;
 }
 
-export function Avatar3D({ modelUrl = "/my_avatar.glb", preview }: Avatar3DProps) {
+export function Avatar3D({ modelUrl = "/my_avatar.glb" }: Avatar3DProps) {
   const reduced = useReducedMotion();
   const [visible, setVisible] = useState(true);
   useEffect(() => {
@@ -302,8 +301,8 @@ export function Avatar3D({ modelUrl = "/my_avatar.glb", preview }: Avatar3DProps
   }, []);
   return (
     <ErrorBoundary fallback={null}>
-      <div aria-hidden="true" className="avatar-stage fixed inset-0 z-0 pointer-events-none w-full h-full text-white" data-preview={preview && !visible}>
-        <Canvas dpr={[1, 1.5]} frameloop={reduced || (!visible && !preview) ? 'demand' : 'always'} camera={{ position: [0, 0, 10], fov: 45 }}>
+      <div aria-hidden="true" className="avatar-stage fixed inset-0 z-0 pointer-events-none w-full h-full text-white">
+        <Canvas dpr={[1, 1.5]} frameloop={reduced || !visible ? 'demand' : 'always'} camera={{ position: [0, 0, 10], fov: 45 }}>
         <ambientLight intensity={1.5} />
         <spotLight
           position={[10, 10, 10]}

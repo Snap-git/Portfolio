@@ -8,12 +8,11 @@ test('homepage avatar stays available at mobile and desktop widths', async ({ pa
 
   for (const [viewportWidth, viewportHeight] of [[320, 844], [390, 844], [430, 844], [1440, 900]]) {
     await page.setViewportSize({ width: viewportWidth, height: viewportHeight });
-    await page.goto('/');
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('canvas')).toBeVisible();
     await expect(page.getByRole('heading', { name: 'PRATHAM', exact: true })).toBeVisible();
 
     if (viewportWidth === 390 || viewportWidth === 1440) {
-      await page.waitForTimeout(3000);
       await expect.poll(() => page.locator('canvas').evaluate((canvas: HTMLCanvasElement) => canvas.getContext('webgl2')?.isContextLost())).toBe(false);
       await page.screenshot({ path: `test-results/homepage-avatar-${viewportWidth}-${test.info().project.name}.png` });
     }
@@ -24,9 +23,8 @@ test('homepage avatar stays available at mobile and desktop widths', async ({ pa
 
 test('homepage avatar remains mounted across refreshes and repeated visits', async ({ page }) => {
   for (let visit = 0; visit < 2; visit += 1) {
-    await page.goto('/');
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('canvas')).toHaveCount(1);
-    await page.waitForTimeout(1800);
     await expect(page.locator('canvas')).toHaveCount(1);
     await expect(page.locator('canvas')).toBeVisible();
     await expect.poll(() => page.locator('canvas').evaluate((canvas: HTMLCanvasElement) => canvas.getContext('webgl2')?.isContextLost())).toBe(false);
@@ -37,7 +35,7 @@ test('homepage avatar remains mounted across refreshes and repeated visits', asy
 test('Kuromi inspiration image uses its full mobile composition', async ({ page }) => {
   for (const [width, height] of [[320, 844], [390, 844], [430, 844], [1440, 900]]) {
     await page.setViewportSize({ width, height });
-    await page.goto('/project/kuromi');
+    await page.goto('/project/kuromi', { waitUntil: 'domcontentloaded' });
 
     const image = page.locator('#inspiration img[alt="Moodboard"]');
     const objectFit = await image.evaluate((element) => getComputedStyle(element).objectFit);
@@ -52,7 +50,7 @@ test('Kuromi inspiration image uses its full mobile composition', async ({ page 
 test('G400 hero stacks description and render on mobile and keeps desktop composition', async ({ page }) => {
   for (const [width, height] of [[320, 844], [390, 844], [430, 844], [1440, 900]]) {
     await page.setViewportSize({ width, height });
-    await page.goto('/project/disco');
+    await page.goto('/project/disco', { waitUntil: 'domcontentloaded' });
 
     const hero = page.locator('#hero');
     const description = hero.getByTestId('g400-description');
@@ -60,7 +58,6 @@ test('G400 hero stacks description and render on mobile and keeps desktop compos
     const image = imageArea.locator('img[alt="G-400 Hero UI"]');
     await expect(image).toBeVisible();
     await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBe(2560);
-    await page.waitForTimeout(2100); // let the hero's scale-in settle before measuring its final bounds
 
     const layout = await image.evaluate((element) => {
       const section = element.closest('section')!;
@@ -101,8 +98,7 @@ test('G400 hero stacks description and render on mobile and keeps desktop compos
     await expect(hero.getByText('Fig. 01 / Hero')).toBeVisible();
 
     if (width === 320 || width === 390 || width === 430 || width === 1440) {
-      await page.waitForTimeout(1000);
-      await hero.screenshot({ path: `test-results/g400-hero-${width}-${test.info().project.name}.png` });
+      await hero.screenshot({ path: `test-results/g400-hero-${width}-${test.info().project.name}.png`, animations: 'disabled' });
     }
   }
 });
