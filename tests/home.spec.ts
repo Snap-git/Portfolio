@@ -22,16 +22,18 @@ test('homepage navigation and hero render on desktop', async ({ page }) => {
   await expect(page.locator('#projects')).toBeInViewport();
 });
 
-test('Work section lists SENZA first with existing projects in the requested order', async ({ page }) => {
-  const expectedProjects = [
-    { title: 'SENZA', href: '/project/senza' },
-    { title: 'G-400', href: '/project/disco' },
-    { title: 'OLFA LABS', href: '/project/olfa' },
-    { title: 'SIRAJ', href: '/project/siraj' },
-    { title: '8BITDO X KUROMI', href: '/project/kuromi' },
-  ];
+for (const width of [390, 1440]) {
+  test(`Work section lists SENZA first with existing projects in the requested order at ${width}px`, async ({ page }) => {
+    // Keep continuous WebGL rendering out of this content check on CI.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const expectedProjects = [
+      { title: 'SENZA', href: '/project/senza' },
+      { title: 'G-400', href: '/project/disco' },
+      { title: 'OLFA LABS', href: '/project/olfa' },
+      { title: 'SIRAJ', href: '/project/siraj' },
+      { title: '8BITDO X KUROMI', href: '/project/kuromi' },
+    ];
 
-  for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await expect(page.getByRole('heading', { name: 'PRATHAM', exact: true })).toBeVisible();
@@ -51,24 +53,28 @@ test('Work section lists SENZA first with existing projects in the requested ord
     await expect(page.getByRole('list', { name: 'SENZA disciplines' })).toContainText('Creative Technology');
     await expect(page.locator('#projects')).toContainText('TouchDesigner implementation');
     await expect(page.locator('#projects')).toContainText('consultant analysis workflows');
-    await expect(page.getByRole('link', { name: /Competition Works|Explore Project/ })).toHaveAttribute('href', '/project/competition');
+    await expect(page.locator('.challenges').getByRole('link', { name: 'Explore Project', exact: true })).toHaveAttribute('href', '/project/competition');
     await expect(page.locator('#projects a').first().locator('span').first()).toHaveText('01');
 
-    if (width === 390 || width === 1440) {
+    // These reference images are for local design review, not snapshot assertions.
+    const capture = process.env.CAPTURE_PORTFOLIO === '1';
+    if (capture) {
       await page.evaluate(() => document.fonts.ready);
-      await page.addStyleTag({ content: 'html { scroll-behavior: auto !important; }' });
       await page.screenshot({ path: `test-results/homepage-${width}-${test.info().project.name}.png`, animations: 'disabled' });
-      await page.evaluate(() => document.getElementById('projects')?.scrollIntoView({ block: 'start', behavior: 'instant' }));
-      await expect(page.locator('#projects')).toBeInViewport();
-      await page.locator('#projects').evaluate(async (section) => {
+    }
+    const work = page.locator('#projects');
+    await work.evaluate(section => section.scrollIntoView({ block: 'start', behavior: 'instant' }));
+    await expect(work).toBeInViewport();
+    if (capture) {
+      await work.evaluate(async (section) => {
         const images = [...section.querySelectorAll('img')];
         images.forEach((image) => { image.loading = 'eager'; });
         await Promise.all(images.map((image) => image.decode().catch(() => undefined)));
       });
-      await page.locator('#projects').screenshot({ path: `test-results/home-work-${width}-${test.info().project.name}.png`, animations: 'disabled' });
+      await work.screenshot({ path: `test-results/home-work-${width}-${test.info().project.name}.png`, animations: 'disabled' });
     }
-  }
-});
+  });
+}
 
 test('project rows show their own cursor-following blurred preview without blocking navigation', async ({ page }) => {
   test.skip(test.info().project.name.includes('mobile'), 'The cursor-follow preview is intentionally desktop-only.');

@@ -154,6 +154,8 @@ html:has(dialog[open]) { overflow: hidden }
   .discoproject #hero { min-height: 0; padding: 0 0 3rem }
   .discoproject #hero h1 { width: 100%; max-width: 100%; font-size: clamp(3.25rem,18vw,6rem); white-space: normal }
   .discoproject #hero > div:last-child { bottom: 0; right: 0 }
+  /* The wide Syne capitals in ATTACHED need about nine em on one line. */
+  .guitar h1 { font-size: clamp(min(2.35rem, 9.5vw), 8.5vw, 8rem) }
   .guitar .grid { grid-template-columns: minmax(0, 1fr) }
   .guitar .grid > * { width: 100%; min-width: 0; max-width: 100% }
   .guitar .grid :is(video,img) { display: block; width: 100%; max-width: 100% }
