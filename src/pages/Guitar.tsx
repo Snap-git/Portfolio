@@ -42,7 +42,7 @@ export default function Guitar() {
           <motion.div
              initial={{ opacity: 0, y: 20 }}
              animate={{ opacity: 1, y: 0 }}
-             className="mb-20 max-w-4xl"
+             className="mb-20"
           >
              <h1 className="text-5xl md:text-8xl font-black uppercase tracking-tighter mb-8 text-white">
                 Strings <br/><span className="text-white/65">Attached</span>
