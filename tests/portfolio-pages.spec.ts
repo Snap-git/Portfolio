@@ -1,5 +1,53 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 import { createNeutralEnvironment } from './helpers/neutralEnvironment';
+
+async function collectOverflowDiagnostics(page: Page) {
+  return page.evaluate(() => {
+    const selectorFor = (element: Element) => {
+      const parts: string[] = [];
+      let current: Element | null = element;
+      while (current && parts.length < 7) {
+        let part = current.tagName.toLowerCase();
+        if (current.id) part += `#${current.id}`;
+        else if (typeof current.className === 'string' && current.className.trim()) {
+          part += `.${current.className.trim().split(/\s+/).slice(0, 3).join('.')}`;
+        }
+        parts.unshift(part);
+        current = current.parentElement;
+      }
+      return parts.join(' > ');
+    };
+
+    const elements = [document.documentElement, document.body, ...document.querySelectorAll('body *')].map((element) => {
+      const rect = element.getBoundingClientRect();
+      const style = getComputedStyle(element);
+      return {
+        selector: selectorFor(element),
+        tag: element.tagName,
+        left: rect.left,
+        right: rect.right,
+        width: rect.width,
+        scrollWidth: element.scrollWidth,
+        clientWidth: element.clientWidth,
+        computedWidth: style.width,
+        minWidth: style.minWidth,
+        maxWidth: style.maxWidth,
+        position: style.position,
+        transform: style.transform,
+      };
+    });
+
+    return {
+      viewport: document.documentElement.clientWidth,
+      document: document.documentElement.scrollWidth,
+      offenders: elements.filter((element) =>
+        element.left < -1 ||
+        element.right > document.documentElement.clientWidth + 1 ||
+        element.scrollWidth > element.clientWidth + 1,
+      ),
+    };
+  });
+}
 
 const portfolioPages = [
   { path: '/project/disco' },
@@ -17,24 +65,52 @@ for (const project of portfolioPages) {
       route.fulfill({ status: 200, contentType: 'application/octet-stream', body: createNeutralEnvironment() }),
     );
     await page.goto(project.path, { waitUntil: 'domcontentloaded' });
+    await page.evaluate(() => document.fonts.ready);
     const heading = page.locator('h1').first();
     await expect(heading).toBeAttached();
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
     await expect(heading).toBeVisible({ timeout: 15_000 });
 
-    for (const width of [320, 390, 430, 768, 1024, 1440]) {
+    for (const width of [320, 390, 430, 768, 1024, 1279, 1440]) {
       await page.setViewportSize({ width, height: width >= 768 ? 900 : 844 });
-      await expect.poll(async () => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), {
-        message: `${project.path} has document overflow at ${width}px`,
-      }).toBe(true);
+      try {
+        await expect.poll(async () => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), {
+          message: `${project.path} has document overflow at ${width}px`,
+        }).toBe(true);
+      } catch (error) {
+        const diagnostics = await collectOverflowDiagnostics(page);
+        await test.info().attach(`overflow-${project.path.split('/').pop()}-${width}px`, {
+          body: JSON.stringify(diagnostics, null, 2),
+          contentType: 'application/json',
+        });
+        throw new Error(`${error instanceof Error ? error.message : String(error)}\nOverflow diagnostics: ${JSON.stringify(diagnostics)}`);
+      }
 
       const headingBounds = await heading.evaluate((element) => {
         const bounds = element.getBoundingClientRect();
-        return { left: bounds.left, right: bounds.right, scrollWidth: element.scrollWidth, clientWidth: element.clientWidth };
+        const style = getComputedStyle(element);
+        const parent = element.parentElement;
+        return {
+          left: bounds.left,
+          right: bounds.right,
+          scrollWidth: element.scrollWidth,
+          clientWidth: element.clientWidth,
+          font: style.font,
+          fontFamily: style.fontFamily,
+          fontWeight: style.fontWeight,
+          fontSize: style.fontSize,
+          letterSpacing: style.letterSpacing,
+          textTransform: style.textTransform,
+          whiteSpace: style.whiteSpace,
+          parentClass: parent?.className,
+          parentWidth: parent ? getComputedStyle(parent).width : null,
+          parentRect: parent?.getBoundingClientRect().toJSON(),
+          fontsStatus: document.fonts.status,
+        };
       });
       expect(headingBounds.left, `${project.path} heading starts outside the viewport at ${width}px`).toBeGreaterThanOrEqual(-1);
       expect(headingBounds.right, `${project.path} heading ends outside the viewport at ${width}px`).toBeLessThanOrEqual(width + 1);
-      expect(headingBounds.scrollWidth, `${project.path} heading text overflows its box at ${width}px`).toBeLessThanOrEqual(headingBounds.clientWidth + 1);
+      expect(headingBounds.scrollWidth, `${project.path} heading text overflows its box at ${width}px: ${JSON.stringify(headingBounds)}`).toBeLessThanOrEqual(headingBounds.clientWidth + 1);
 
       if (width === 390 || width === 1440) {
         await page.screenshot({ path: `test-results/${project.path.split('/').pop()}-${width}-${test.info().project.name}.png`, animations: 'disabled' });

@@ -55,7 +55,16 @@ test('Work section lists SENZA first with existing projects in the requested ord
     await expect(page.locator('#projects a').first().locator('span').first()).toHaveText('01');
 
     if (width === 390 || width === 1440) {
+      await page.evaluate(() => document.fonts.ready);
+      await page.addStyleTag({ content: 'html { scroll-behavior: auto !important; }' });
       await page.screenshot({ path: `test-results/homepage-${width}-${test.info().project.name}.png`, animations: 'disabled' });
+      await page.evaluate(() => document.getElementById('projects')?.scrollIntoView({ block: 'start', behavior: 'instant' }));
+      await expect(page.locator('#projects')).toBeInViewport();
+      await page.locator('#projects').evaluate(async (section) => {
+        const images = [...section.querySelectorAll('img')];
+        images.forEach((image) => { image.loading = 'eager'; });
+        await Promise.all(images.map((image) => image.decode().catch(() => undefined)));
+      });
       await page.locator('#projects').screenshot({ path: `test-results/home-work-${width}-${test.info().project.name}.png`, animations: 'disabled' });
     }
   }
@@ -121,6 +130,10 @@ test('mobile menu supports keyboard use, Escape, and in-page navigation', async 
   const aboutLink = page.getByRole('link', { name: /About/ });
   await expect(aboutLink).toBeVisible();
   await expect(aboutLink).toBeFocused();
+  await page.evaluate(() => document.fonts.ready);
+  await expect.poll(() => page.locator('#mobile-navigation').evaluate((menu) =>
+    menu.getAnimations({ subtree: true }).every((animation) => animation.playState === 'finished'),
+  )).toBe(true);
   await page.screenshot({ path: `test-results/mobile-menu-${test.info().project.name}.png`, fullPage: false, animations: 'disabled' });
   await expect(page.getByRole('button', { name: 'Close navigation menu' })).toHaveAttribute('aria-expanded', 'true');
 
